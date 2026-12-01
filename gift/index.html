@@ -94,11 +94,12 @@ button,input,select{touch-action:manipulation}button{cursor:pointer;transition:f
 <h2>基本の使い方</h2><p><b>カウントモード：</b>ギフトをタップするとカウントが1増えます。各ギフトの「目標」に設定した回数に達すると赤い斜線が表示されます。目標を0にするとカウントだけ行います。</p>
 <p><b>斜線モード：</b>ギフトをタップするたびに赤い斜線の表示・非表示が切り替わります。斜線を付けたギフトのポイント合計が「現在」に表示されます。カウント数や目標数は変更されません。</p>
 <h2>検索・絞り込み</h2><p>検索欄にギフト名を入力すると絞り込めます。フィルターアイコンから最低pt・最高ptを指定できます。カテゴリは横にスライドして切り替えられます。</p>
-<h2>操作メニュー</h2><p><b>ギフト選択モード：</b>ギフトを複数選び、カスタムカテゴリを作成・編集します。</p><p><b>カスタム管理・編集：</b>作成済みカテゴリの名前や登録ギフトを変更したり、削除できます。</p><p><b>カスタム保存／JSON追加：</b>カスタムカテゴリをJSONファイルとして保存したり、保存済みJSONを追加読み込みできます。</p><p><b>画像出力：</b>現在表示中のギフトを画像として出力します。</p><p><b>残りギフト名出力：</b>現在のカテゴリ・検索・ポイント絞り込みを反映し、斜線が付いていないギフト名とポイントを文字一覧画像として出力します。</p><p><b>カウントリセット：</b>カウント・目標・斜線状態をリセットします。</p>
+<h2>操作メニュー</h2><p><b>ギフト選択モード：</b>ギフトを複数選び、カスタムカテゴリを作成・編集します。</p><p><b>カスタム管理・編集：</b>作成済みカテゴリの名前や登録ギフトを変更したり、削除できます。</p><p><b>カスタム保存／JSON追加：</b>カスタムカテゴリをJSONファイルとして保存したり、保存済みJSONを追加読み込みできます。</p><p><b>画像出力：</b>全ギフト画像一覧、または斜線が付いていないギフトだけの残りギフト画像一覧を選んで出力します。</p><p><b>残りギフト名出力：</b>現在のカテゴリ・検索・ポイント絞り込みを反映し、斜線が付いていないギフト名とポイントを文字一覧画像として出力します。</p><p><b>カウントリセット：</b>カウント・目標・斜線状態をリセットします。</p>
 <div class="actions"><button id="closeHelpBottom" class="primary">閉じる</button></div></div></div>
 <div id="startupModal" class="overlay"><div class="dialog"><h2>前回のカウントデータ</h2><p>前回のカウントデータが保存されています。続きから再開するか、新しく始めるか選んでください。</p><div class="actions"><button id="restoreBtn" class="primary">前回の状態を復旧</button><button id="freshBtn" class="danger">新しく開始</button></div></div></div>
 <div id="nameModal" class="overlay"><div class="dialog"><h2>カスタムカテゴリ作成</h2><p>選択したギフトを登録するカテゴリ名を入力してください。</p><input id="categoryName" type="text" maxlength="40" placeholder="例：誕生日耐久"><div class="actions"><button id="cancelName" class="subtle">キャンセル</button><button id="confirmName" class="primary">作成する</button></div></div></div>
 <div id="customManagerModal" class="overlay"><div class="dialog"><h2>カスタムカテゴリ管理</h2><p>作成済みカテゴリの内容を編集したり、不要なカテゴリを削除できます。</p><div id="customManagerList"></div><div class="actions"><button id="closeCustomManager" class="subtle">閉じる</button></div></div></div>
+<div id="exportChoiceModal" class="overlay"><div class="dialog"><h2>画像の種類を選択</h2><p>出力するギフト画像を選んでください。</p><div class="actions"><button id="exportAllChoice" class="primary">全ギフト画像一覧</button><button id="exportRemainingChoice" class="primary">残りギフト画像一覧</button></div><div class="actions"><button id="cancelExportChoice" class="subtle">キャンセル</button></div></div></div>
 <div id="preview" class="overlay"><div id="previewInner"><button id="closePreview">×</button><button id="prevImg">◀</button><button id="nextImg">▶</button><div id="pageInfo"></div><img id="previewImg"></div></div>
 <div id="selectionActions" hidden aria-label="ギフト選択操作"><button id="selectionCreateBtn" type="button" disabled>カテゴリ作成</button><button id="selectionCancelBtn" type="button">選択キャンセル</button></div>
 <script>
@@ -145,19 +146,106 @@ function loadImage(id){return new Promise(resolve=>{const img=new Image();img.cr
 async function makeCanvas(list){const W=1920,H=1080,pad=28,gap=16,n=list.length;let best={size:0,score:-1};for(let cols=1;cols<=Math.min(n,100);cols++){const rows=Math.ceil(n/cols),size=Math.floor(Math.min((W-2*pad-gap*(cols-1))/cols,(H-2*pad-gap*(rows-1))/rows));const fill=(n-(rows-1)*cols)/cols,score=size*100+fill*20;if(size>0&&score>best.score)best={size,score,cols,rows}}const {size,cols,rows}=best;const gw=cols*size+(cols-1)*gap,gh=rows*size+(rows-1)*gap,sx=Math.max(pad,(W-gw)/2),sy=Math.max(pad,(H-gh)/2);const canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);ctx.save();ctx.translate(W/2,H/2);ctx.rotate(-Math.PI/6);ctx.fillStyle='#f6f6f6';ctx.font='bold 26px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';for(let y=-900;y<=900;y+=105)for(let x=-1400;x<=1400;x+=260)ctx.fillText('おんろぼの物置き',x,y);ctx.restore();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
 // 一度に読み込む画像を12枚に制限し、描画後に参照を解放する
 const batchSize=12;for(let start=0;start<list.length;start+=batchSize){const end=Math.min(start+batchSize,list.length);let imgs=await Promise.all(list.slice(start,end).map(item=>loadImage(item.id)));for(let j=0;j<imgs.length;j++){const i=start+j,item=list[i],img=imgs[j],x=sx+(i%cols)*(size+gap),y=sy+Math.floor(i/cols)*(size+gap);if(img){const r=Math.min(size/img.width,size/img.height),w=img.width*r,h=img.height*r;ctx.drawImage(img,x+(size-w)/2,y+(size-h)/2,w,h)}else{ctx.fillStyle='#ddd';ctx.fillRect(x,y,size,size)}const count=Number(counts[String(item.id)])||0;if(operationMode==='count'){ctx.save();ctx.textAlign='right';ctx.textBaseline='top';ctx.font=`900 ${Math.max(28,Math.floor(size*.22))}px sans-serif`;ctx.lineWidth=Math.max(4,size*.025);ctx.strokeStyle='#fff';ctx.strokeText(String(count),x+size-5,y+5);ctx.fillStyle='#f00000';ctx.fillText(String(count),x+size-5,y+5);ctx.restore()}if(isDone(item)){ctx.strokeStyle='#d00000';ctx.lineWidth=Math.max(5,size*.04);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+size,y+size);ctx.stroke()}}imgs.fill(null);imgs=null;await new Promise(resolve=>setTimeout(resolve,0))}return canvas.toDataURL('image/jpeg',.92)}
-let exporting=false;$('exportBtn').onclick=async()=>{if(exporting)return;closeTools();const list=getFiltered();if(!list.length){alert('画像出力するギフトがありません');return}const pages=Math.min(Math.max(1,Number($('pageCount').value)||1),list.length);const perPage=Math.ceil(list.length/pages);previewImages=[];exporting=true;$('exportBtn').disabled=true;const originalLabel=$('exportBtn').textContent;$('exportBtn').textContent='画像生成中...';$('generationStatus').classList.add('visible');try{for(let i=0;i<list.length;i+=perPage)previewImages.push(await makeCanvas(list.slice(i,i+perPage)));previewIndex=0;showPreview();const previewImg=$('previewImg');if(previewImg.decode){try{await previewImg.decode()}catch(_){}}else if(!previewImg.complete||!previewImg.naturalWidth){await new Promise(resolve=>{previewImg.onload=resolve;previewImg.onerror=resolve})}}catch(e){console.error(e);alert('画像を生成できませんでした。ギフト画像の読み込み状態を確認してください。')}finally{$('generationStatus').classList.remove('visible');exporting=false;$('exportBtn').disabled=false;$('exportBtn').textContent=originalLabel}};
-// 現在の絞り込み結果から、斜線の付いていないギフト名だけを文字画像として出力する
-function wrapListText(ctx,text,maxWidth){const chars=Array.from(String(text));const lines=[];let line='';for(const ch of chars){const next=line+ch;if(line&&ctx.measureText(next).width>maxWidth){lines.push(line);line=ch}else line=next}if(line||!lines.length)lines.push(line);return lines}
-function makeRemainingListCanvas(entries,pageIndex,pageCount,totalPoints){const W=1920,H=1080,marginX=120,top=170,lineHeight=52,maxWidth=W-marginX*2;const canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
-ctx.fillStyle='#202a35';ctx.font='bold 58px sans-serif';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText('残りギフト一覧',marginX,78);
-ctx.fillStyle='#66717d';ctx.font='28px sans-serif';ctx.fillText(`未クリア ${remainingCountLabel} 件`,marginX,130);
-ctx.textAlign='right';ctx.fillText(`${pageIndex+1} / ${pageCount}`,W-marginX,130);
-ctx.strokeStyle='#dce3e9';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(marginX,158);ctx.lineTo(W-marginX,158);ctx.stroke();
-ctx.fillStyle='#26313c';ctx.font='36px sans-serif';ctx.textAlign='left';ctx.textBaseline='middle';let y=top;for(const entry of entries){for(let i=0;i<entry.lines.length;i++){const label=i===0?'・':'　';ctx.fillText(label+entry.lines[i],marginX,y);y+=lineHeight}}
-if(pageIndex===pageCount-1){ctx.strokeStyle='#dce3e9';ctx.beginPath();ctx.moveTo(marginX,H-145);ctx.lineTo(W-marginX,H-145);ctx.stroke();ctx.fillStyle='#176b9e';ctx.font='bold 42px sans-serif';ctx.fillText(`合計ポイント：${totalPoints.toLocaleString('ja-JP')} Pt`,marginX,H-91)}
-ctx.fillStyle='#9aa3ad';ctx.font='20px sans-serif';ctx.textAlign='right';ctx.fillText('おんろぼの物置きより出力',W-marginX,H-28);return canvas.toDataURL('image/jpeg',.94)}
-let remainingCountLabel=0,remainingExporting=false;
-$('remainingListBtn').onclick=async()=>{if(remainingExporting)return;closeTools();const list=getFiltered().filter(item=>!isDone(item));if(!list.length){alert('未クリアのギフトがありません');return}const totalPoints=list.reduce((sum,item)=>sum+(Number(item.points)||0),0);const measure=document.createElement('canvas').getContext('2d');measure.font='36px sans-serif';const maxWidth=1680;const entries=list.map(item=>({item,lines:wrapListText(measure,`${item.name}（${(Number(item.points)||0).toLocaleString('ja-JP')}Pt）`,maxWidth)}));const maxLinesPerPage=15;const pages=[];let page=[],lineCount=0;for(const entry of entries){if(page.length&&lineCount+entry.lines.length>maxLinesPerPage){pages.push(page);page=[];lineCount=0}page.push(entry);lineCount+=entry.lines.length}if(page.length)pages.push(page);remainingCountLabel=list.length;remainingExporting=true;const btn=$('remainingListBtn'),oldLabel=btn.textContent;btn.disabled=true;btn.textContent='一覧生成中...';$('generationStatus').classList.add('visible');try{previewImages=[];for(let i=0;i<pages.length;i++){previewImages.push(makeRemainingListCanvas(pages[i],i,pages.length,totalPoints));if(i%3===2)await new Promise(resolve=>setTimeout(resolve,0))}previewIndex=0;showPreview();const previewImg=$('previewImg');if(previewImg.decode){try{await previewImg.decode()}catch(_){}}}catch(e){console.error(e);alert('残りギフト一覧を生成できませんでした。')}finally{$('generationStatus').classList.remove('visible');remainingExporting=false;btn.disabled=false;btn.textContent=oldLabel}};
+let exporting=false;
+function openExportChoice(){closeTools();$('exportChoiceModal').style.display='flex'}
+function closeExportChoice(){$('exportChoiceModal').style.display='none'}
+$('exportBtn').onclick=openExportChoice;
+$('cancelExportChoice').onclick=closeExportChoice;
+$('exportChoiceModal').onclick=e=>{if(e.target.id==='exportChoiceModal')closeExportChoice()};
+$('exportAllChoice').onclick=()=>{closeExportChoice();runImageExport('all')};
+$('exportRemainingChoice').onclick=()=>{closeExportChoice();runImageExport('remaining')};
+async function runImageExport(kind){
+ if(exporting)return;
+ let list=getFiltered();
+ if(kind==='remaining')list=list.filter(item=>!isDone(item));
+ if(!list.length){alert(kind==='remaining'?'残りのギフトがありません':'画像出力するギフトがありません');return}
+ const pages=Math.min(Math.max(1,Number($('pageCount').value)||1),list.length);
+ const perPage=Math.ceil(list.length/pages);
+ previewImages=[];exporting=true;$('exportBtn').disabled=true;
+ const originalLabel=$('exportBtn').textContent;$('exportBtn').textContent='画像生成中...';
+ $('generationStatus').classList.add('visible');
+ try{
+  for(let i=0;i<list.length;i+=perPage)previewImages.push(await makeCanvas(list.slice(i,i+perPage)));
+  previewIndex=0;showPreview();const previewImg=$('previewImg');
+  if(previewImg.decode){try{await previewImg.decode()}catch(_){}}
+  else if(!previewImg.complete||!previewImg.naturalWidth){await new Promise(resolve=>{previewImg.onload=resolve;previewImg.onerror=resolve})}
+ }catch(e){console.error(e);alert('画像を生成できませんでした。ギフト画像の読み込み状態を確認してください。')}
+ finally{$('generationStatus').classList.remove('visible');exporting=false;$('exportBtn').disabled=false;$('exportBtn').textContent=originalLabel}
+}
+// 残りギフト名を横長画像・左右2列で出力する
+function wrapListText(ctx,text,maxWidth){
+ const chars=Array.from(String(text));const lines=[];let line='';
+ for(const ch of chars){const next=line+ch;if(line&&ctx.measureText(next).width>maxWidth){lines.push(line);line=ch}else line=next}
+ if(line||!lines.length)lines.push(line);return lines;
+}
+function makeRemainingListCanvas(columns,pageIndex,pageCount,totalCount){
+ const W=1920,H=1080,marginX=105,top=205,bottom=925,lineHeight=39,colGap=70;
+ const colWidth=(W-marginX*2-colGap)/2;
+ const canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;
+ const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
+ ctx.fillStyle='#202a35';ctx.font='bold 58px sans-serif';ctx.textAlign='left';ctx.textBaseline='middle';
+ ctx.fillText('残りギフト一覧',marginX,75);
+ ctx.fillStyle='#176b9e';ctx.font='bold 34px sans-serif';ctx.fillText(`残り件数：${totalCount}件`,marginX,142);
+ ctx.fillStyle='#66717d';ctx.font='28px sans-serif';ctx.textAlign='right';ctx.fillText(`${pageIndex+1} / ${pageCount}`,W-marginX,142);
+ ctx.strokeStyle='#dce3e9';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(marginX,178);ctx.lineTo(W-marginX,178);ctx.stroke();
+ ctx.fillStyle='#26313c';ctx.font='29px sans-serif';ctx.textAlign='left';ctx.textBaseline='top';
+ columns.forEach((entries,col)=>{
+  const x=marginX+col*(colWidth+colGap);let y=top;
+  entries.forEach((entry,index)=>{
+   const prefix=`${entry.number}. `;
+   ctx.font='bold 29px sans-serif';ctx.fillText(prefix,x,y);
+   const prefixWidth=ctx.measureText(prefix).width;
+   ctx.font='29px sans-serif';
+   entry.lines.forEach((line,lineIndex)=>{
+    const lineX=x+prefixWidth;
+    ctx.fillText(line,lineX,y);
+    y+=lineHeight;
+   });
+   y+=5;
+  });
+ });
+ ctx.fillStyle='#9aa3ad';ctx.font='20px sans-serif';ctx.textAlign='right';ctx.textBaseline='alphabetic';
+ ctx.fillText('おんろぼの物置きより出力',W-marginX,H-28);
+ return canvas.toDataURL('image/jpeg',.94);
+}
+let remainingExporting=false;
+$('remainingListBtn').onclick=async()=>{
+ if(remainingExporting)return;closeTools();
+ const list=getFiltered().filter(item=>!isDone(item));
+ if(!list.length){alert('未クリアのギフトがありません');return}
+ const measure=document.createElement('canvas').getContext('2d');measure.font='29px sans-serif';
+ const colWidth=(1920-105*2-70)/2;const maxTextWidth=colWidth-55;
+ const entries=list.map((item,index)=>({item,number:index+1,lines:wrapListText(measure,`${item.name}　${(Number(item.points)||0).toLocaleString('ja-JP')}pt`,maxTextWidth)}));
+ const maxLinesPerColumn=16;const pages=[];let columns=[[],[]],lineCounts=[0,0],columnIndex=0;
+ for(const entry of entries){
+  const needed=entry.lines.length;
+  if(lineCounts[columnIndex]+needed>maxLinesPerColumn){
+   if(columnIndex===0){columnIndex=1}
+   else{pages.push(columns);columns=[[],[]];lineCounts=[0,0];columnIndex=0}
+  }
+  // 1件が列の高さを超える場合も、最低限読めるよう複数ページに分割する
+  if(needed>maxLinesPerColumn){
+   let remainingLines=[...entry.lines],first=true;
+   while(remainingLines.length){
+    if(lineCounts[columnIndex]>=maxLinesPerColumn){if(columnIndex===0)columnIndex=1;else{pages.push(columns);columns=[[],[]];lineCounts=[0,0];columnIndex=0}}
+    const take=Math.min(maxLinesPerColumn-lineCounts[columnIndex],remainingLines.length);
+    columns[columnIndex].push({...entry,number:first?entry.number:'',lines:remainingLines.splice(0,take)});
+    lineCounts[columnIndex]+=take;first=false;
+   }
+   continue;
+  }
+  columns[columnIndex].push(entry);lineCounts[columnIndex]+=needed;
+ }
+ if(columns[0].length||columns[1].length)pages.push(columns);
+ remainingExporting=true;const btn=$('remainingListBtn'),oldLabel=btn.textContent;btn.disabled=true;btn.textContent='一覧生成中...';
+ $('generationStatus').classList.add('visible');
+ try{
+  previewImages=[];
+  for(let i=0;i<pages.length;i++){previewImages.push(makeRemainingListCanvas(pages[i],i,pages.length,list.length));if(i%3===2)await new Promise(resolve=>setTimeout(resolve,0))}
+  previewIndex=0;showPreview();const previewImg=$('previewImg');if(previewImg.decode){try{await previewImg.decode()}catch(_){}}
+ }catch(e){console.error(e);alert('残りギフト一覧を生成できませんでした。')}
+ finally{$('generationStatus').classList.remove('visible');remainingExporting=false;btn.disabled=false;btn.textContent=oldLabel}
+};
 function showPreview(){$('previewImg').src=previewImages[previewIndex];$('pageInfo').textContent=`${previewIndex+1} / ${previewImages.length}`;$('prevImg').style.display=previewIndex===0?'none':'block';$('nextImg').style.display=previewIndex===previewImages.length-1?'none':'block';$('preview').style.display='flex'}$('prevImg').onclick=()=>{if(previewIndex>0){previewIndex--;showPreview()}};$('nextImg').onclick=()=>{if(previewIndex<previewImages.length-1){previewIndex++;showPreview()}};$('closePreview').onclick=()=>$('preview').style.display='none';$('preview').onclick=e=>{if(e.target.id==='preview')$('preview').style.display='none'};
 function startFresh(){counts={};goals={};manualSlashes={};operationMode='count';saveProgress();setOperationModeUI();$('startupModal').style.display='none';render()}function setOperationModeUI(){$('slashModeBtn').classList.toggle('active',operationMode==='slash');$('countModeBtn').classList.toggle('active',operationMode==='count');$('modeHelp').textContent=operationMode==='slash'?'斜線モード：ギフトをタップすると赤い斜線の表示・非表示が切り替わります。':'カウントモード：ギフトをタップすると回数が増え、目標数に達すると斜線が表示されます。'}function restore(){try{const d=JSON.parse(localStorage.getItem(STATE_KEY)||'{}');counts=d.counts||{};goals=d.goals||{};manualSlashes=d.manualSlashes||{};operationMode=d.operationMode==='slash'?'slash':'count'}catch(e){counts={};goals={};manualSlashes={};operationMode='count'}setOperationModeUI();$('startupModal').style.display='none';render()} 
 async function init(){try{const r=await fetch(DATA_URL);if(!r.ok)throw new Error('ギフトデータを取得できません');items=await r.json();renderTabs();const saved=localStorage.getItem(STATE_KEY);if(saved){$('startupModal').style.display='flex'}else{render()}}catch(e){$('statusText').textContent='ギフトデータを読み込めませんでした。ネット接続を確認してください。';$('grid').innerHTML='<div id="empty">ギフトデータの読み込みに失敗しました。</div>';console.error(e)}}document.addEventListener('dblclick',e=>{if(e.target.closest('button,.card,input,select'))e.preventDefault()},{passive:false});$('restoreBtn').onclick=restore;$('freshBtn').onclick=startFresh;setOperationModeUI();init();
