@@ -52,12 +52,21 @@ a.button:hover{
     opacity:0.85;
 }
 
+.rules-area{
+    margin-top:30px;
+}
+
 .rules{
     background:#fff8d9;
     border:1px solid #f0d76a;
     border-radius:8px;
     padding:18px;
-    margin-top:30px;
+
+    /* スクロール設定 */
+    max-height:250px;
+    overflow-y:auto;
+    -webkit-overflow-scrolling:touch;
+    overscroll-behavior:contain;
 }
 
 .rules h2{
@@ -70,50 +79,13 @@ a.button:hover{
 }
 
 .rules li{
-    margin:6px 0;
+    margin:10px 0;
 }
 
 .signature{
     text-align:right;
     margin-top:10px;
     color:#555;
-}
-
-.contact{
-    text-align:center;
-    margin-top:24px;
-    color:#555;
-    font-size:0.95rem;
-}
-
-.x-button{
-    display:inline-flex;
-    align-items:center;
-    justify-content:center;
-
-    width:36px;
-    height:36px;
-
-    margin-left:8px;
-
-    background:#000;
-    color:#fff;
-
-    border-radius:999px;
-    text-decoration:none;
-
-    transition:all .2s ease;
-    vertical-align:middle;
-}
-
-.x-button svg{
-    width:16px;
-    height:16px;
-}
-
-.x-button:hover{
-    opacity:0.85;
-    transform:translateY(-1px);
 }
 </style>
 </head>
@@ -137,30 +109,34 @@ a.button:hover{
     <a class="button" href="charagobi/">キャラ、語尾ランダム生成</a>
     <a class="button" href="kuji/">くじ引きツール</a>
 
+  <div class="rules-area">
+
     <div class="rules">
 
         <h2>使用時のルール</h2>
 
         <ul>
             <li>各ツールの利用方法や注意事項は必ず読んでから利用してください。</li>
-            <li>ツール使用時のポスト等は各自の判断に任せます。</li>
-            <li>不慣れな新人ライバーさん向けのツール集です。</li>
-            <li>困っている人がいたら教えてあげてください。</li>
-            <li>ツール自体は営利・非営利を問わず利用可能です。</li>
+
             <li>当サイトが権利を有さない画像等は、権利元の規約に従ってください。</li>
+
+            <li>各種ツールは営利・非営利を問わず利用可能ですが、モラルに反する行為やマナーの欠如が確認された際は予告なく閉鎖、またはアクセス制限を行うことがあります。</li>
+
+            <li>ツール使用時の報告やポストの義務はありませんが、不慣れな新人さんや企画進行に困っている人に届くように協力してくれると嬉しいです。</li>
         </ul>
 
-        <div class="signature">
-            おんろぼ
-        </div>
-
     </div>
+
+    <div class="signature">
+        おんろぼ
+    </div>
+
 
     <div class="contact">
         更新情報や欲しい機能のご相談はXまでお気軽にどうぞ
 
         <a class="x-button"
-           href="https://x.com/ufznhfjopxipdzy"
+           href="https://x.com/onrobo1"
            target="_blank"
            rel="noopener noreferrer"
            aria-label="X">
