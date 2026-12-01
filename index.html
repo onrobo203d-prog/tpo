@@ -88,28 +88,45 @@ a.button:hover{
     color:#555;
 }
     /* Xアイコンのサイズを固定 */
-.x-button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 36px !important;
-    height: 36px !important;
-    min-width: 36px;
-    min-height: 36px;
-    padding: 0 !important;
-    box-sizing: border-box;
-    flex-shrink: 0;
+.contact{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-wrap:wrap;
+    gap:8px;
+    text-align:center;
+    margin-top:24px;
+    color:#555;
+    font-size:0.95rem;
 }
 
-.x-button svg {
-    display: block;
-    width: 16px !important;
-    height: 16px !important;
-    min-width: 16px;
-    min-height: 16px;
-    max-width: 16px;
-    max-height: 16px;
-    flex-shrink: 0;
+.x-button{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    width:36px;
+    height:36px;
+    min-width:36px;
+    padding:0;
+    margin:0;
+    box-sizing:border-box;
+    background:#000;
+    color:#fff;
+    border-radius:50%;
+    text-decoration:none;
+    flex-shrink:0;
+}
+
+.x-button svg{
+    display:block;
+    width:17px;
+    height:17px;
+    fill:currentColor;
+}
+
+.x-button:hover{
+    opacity:0.85;
+    transform:translateY(-1px);
 }
 </style>
 </head>
