@@ -50,7 +50,7 @@ textarea{width:100%;height:90px;box-sizing:border-box}
 .presetGroup{border:0;padding:0;margin:0 0 18px}
 .presetGroup legend{font-size:16px;font-weight:bold;margin-bottom:8px}
 .presetOptions{display:grid;gap:8px}
-.presetModeOptions{grid-template-columns:repeat(3,minmax(0,1fr))}
+.presetModeOptions{grid-template-columns:repeat(2,minmax(0,1fr))}
 .presetOption{display:flex;align-items:flex-start;gap:9px;border:1px solid #d8d8e0;border-radius:9px;padding:11px;cursor:pointer;min-width:0;box-sizing:border-box}
 .presetOption:has(input:checked){border:2px solid #6558c9;background:#f3f1ff;padding:10px}
 .presetOption input{width:18px;height:18px;flex:0 0 auto;margin:2px 0 0}
@@ -160,14 +160,44 @@ textarea{width:100%;height:90px;box-sizing:border-box}
       <button type="button" class="presetClose" aria-label="閉じる" onclick="closePresetModal()">×</button>
     </div>
     <p class="presetHelp">ガチャの雰囲気を選んでね！ 決定後も確率は自由に調整できます。</p>
-    <fieldset class="presetGroup">
-      <legend>モード</legend>
-      <div class="presetOptions presetModeOptions">
-        <label class="presetOption"><input type="radio" name="presetMode" value="normal" checked><span class="presetOptionText"><strong>通常</strong><small>標準的な設定</small></span></label>
-        <label class="presetOption"><input type="radio" name="presetMode" value="dark"><span class="presetOptionText"><strong>闇</strong><small>高レアが出にくい</small></span></label>
-        <label class="presetOption"><input type="radio" name="presetMode" value="god"><span class="presetOptionText"><strong>GOD</strong><small>超激絞り</small></span></label>
-      </div>
-    </fieldset>
+  <fieldset class="presetGroup">
+  <legend>モード</legend>
+  <div class="presetOptions presetModeOptions">
+
+    <label class="presetOption">
+      <input type="radio" name="presetMode" value="normal" checked>
+      <span class="presetOptionText">
+        <strong>優しめ</strong>
+        <small>1/100～200くらい</small>
+      </span>
+    </label>
+
+    <label class="presetOption">
+      <input type="radio" name="presetMode" value="middle">
+      <span class="presetOptionText">
+        <strong>通常</strong>
+        <small>1/300～500くらい</small>
+      </span>
+    </label>
+
+    <label class="presetOption">
+      <input type="radio" name="presetMode" value="dark">
+      <span class="presetOptionText">
+        <strong>闇</strong>
+        <small>1/1000～2000くらい</small>
+      </span>
+    </label>
+
+    <label class="presetOption">
+      <input type="radio" name="presetMode" value="god">
+      <span class="presetOptionText">
+        <strong>GOD</strong>
+        <small>GOD揃いと同じかそれ以上</small>
+      </span>
+    </label>
+
+  </div>
+</fieldset>
     <fieldset class="presetGroup">
       <legend>確率の傾向</legend>
       <div class="presetOptions">
@@ -227,9 +257,11 @@ function generateRarities(trend="standard"){
 
 const presetModes={
   normal:{label:"通常",max:60,min:1},
+  middle:{label:"ミドル",max:65,min:0.31},
   dark:{label:"闇",max:70,min:0.08},
   god:{label:"GOD",max:88,min:0.02}
 };
+ 
 function openPresetModal(){
   $("presetRarityCount").value=$("rarityCount").value||5;
   $("presetModalOverlay").classList.remove("hidden");
