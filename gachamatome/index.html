@@ -127,7 +127,53 @@ a.button:hover{
     font-size:24px;
     cursor:pointer;
 }
+/* 確率目安表ボタン */
+.probabilityButton{
+    display:block;
+    text-align:center;
+    margin:6px auto 12px auto;
+    padding:8px;
+    width:50%;
+    background:#6c757d;
+    color:white;
+    text-decoration:none;
+    border-radius:6px;
+    font-weight:600;
+    font-size:14px;
+    cursor:pointer;
+}
 
+.probabilityButton:hover{
+    opacity:0.85;
+}
+
+/* 確率目安表専用モーダル */
+.imageModalContent{
+    background:white;
+    max-width:900px;
+    width:95%;
+    margin:auto;
+    border-radius:10px;
+    display:flex;
+    flex-direction:column;
+    max-height:90vh;
+    overflow:hidden;
+}
+
+.imageModalBody{
+    padding:12px;
+    overflow-y:auto;
+    text-align:center;
+}
+
+.probabilityImage{
+    display:block;
+    width:100%;
+    height:auto;
+    max-height:calc(90vh - 90px);
+    object-fit:contain;
+    margin:auto;
+}
 </style>
 </head>
 
@@ -140,7 +186,8 @@ a.button:hover{
 <h4>↓確率自動生成ガチャ↓</h4>
 <a class="button" href="newgacha/">ガチャ</a>
 <a class="helpButton" id="helpNew">操作説明</a>
-    
+<a class="probabilityButton" id="probabilityButton">確率目安表</a>
+ 
 <h4 style="margin-top: 40px;">↓旧ガチャ↓</h4>
 <a class="button" href="gacha/">ガチャツール</a>
 <a class="button" href="yami/">闇ガチャ8192</a>
@@ -166,7 +213,27 @@ a.button:hover{
 
 </div>
 
+<!-- 確率目安表モーダル -->
+<div id="probabilityModal" class="modal">
 
+    <div class="imageModalContent">
+
+        <div class="modalHeader">
+            <span class="close" id="closeProbability">&times;</span>
+            <h3>確率目安表</h3>
+        </div>
+
+        <div class="imageModalBody">
+            <img
+                src="probability-sample.png"
+                alt="最高レア出現率一覧"
+                class="probabilityImage"
+            >
+        </div>
+
+    </div>
+
+</div>
 <script>
 
 const modal = document.getElementById("helpModal");
@@ -201,12 +268,36 @@ closeBtn.onclick=()=>{
     modal.style.display="none";
 }
 
-window.onclick=(e)=>{
-    if(e.target==modal){
-        modal.style.display="none";
-    }
-}
+window.onclick = (e) => {
 
+    if(e.target == modal){
+        modal.style.display = "none";
+    }
+
+    if(e.target == probabilityModal){
+        probabilityModal.style.display = "none";
+    }
+
+};
+const probabilityModal =
+    document.getElementById("probabilityModal");
+
+const probabilityButton =
+    document.getElementById("probabilityButton");
+
+const closeProbability =
+    document.getElementById("closeProbability");
+
+// 確率目安表を開く
+probabilityButton.onclick = (e) => {
+    e.preventDefault();
+    probabilityModal.style.display = "block";
+};
+
+// 閉じるボタン
+closeProbability.onclick = () => {
+    probabilityModal.style.display = "none";
+};
 </script>
 
 </body>
