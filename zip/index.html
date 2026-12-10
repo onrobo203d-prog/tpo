@@ -1,0 +1,2726 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>おんろぼの物置き｜景品ファイルZIP作成ツール</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  padding:16px;
+  font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+  background:#f4f5f7;
+  color:#333;
+}
+
+.container{
+  max-width:760px;
+  margin:auto;
+}
+
+h1{
+  font-size:22px;
+  margin:8px 0;
+}
+
+h2{
+  font-size:17px;
+  margin:0 0 14px;
+}
+
+.section{
+  background:white;
+  padding:18px;
+  border-radius:12px;
+  margin-bottom:16px;
+  box-shadow:0 2px 8px #0000000a;
+}
+
+.sub{
+  font-size:13px;
+  color:#777;
+  line-height:1.6;
+}
+
+button,.button{
+  border:0;
+  border-radius:8px;
+  padding:11px 15px;
+  background:#333;
+  color:white;
+  font-size:14px;
+  cursor:pointer;
+  white-space:nowrap;
+}
+
+button:disabled{
+  opacity:.4;
+  cursor:not-allowed;
+}
+
+button.secondary{
+  background:#e8e8e8;
+  color:#333;
+}
+
+button.danger{
+  background:#c94c4c;
+  color:white;
+}
+
+button.small{
+  padding:7px 10px;
+  font-size:12px;
+}
+
+input,select,textarea{
+  width:100%;
+  padding:12px;
+  border:1px solid #ccc;
+  border-radius:8px;
+  font-size:15px;
+  background:white;
+  color:#333;
+}
+
+textarea{
+  min-height:190px;
+  resize:vertical;
+  line-height:1.6;
+}
+
+.row{
+  display:flex;
+  gap:8px;
+  align-items:center;
+}
+
+.row>*{
+  min-width:0;
+}
+
+.row .grow{
+  flex:1;
+}
+
+.file-upload-row{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  gap:8px;
+  align-items:center;
+}
+
+.file-upload-row input{
+  min-width:0;
+}
+
+.progress{
+  height:9px;
+  background:#eee;
+  border-radius:20px;
+  overflow:hidden;
+  margin-top:10px;
+}
+
+.progress-bar{
+  height:100%;
+  width:0;
+  background:#39865a;
+  transition:width .15s;
+}
+
+.file-list,.match-list,.download-list{
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  margin-top:12px;
+}
+
+.item{
+  border:1px solid #e5e5e5;
+  border-radius:8px;
+  padding:11px;
+  font-size:13px;
+}
+
+.item-title{
+  font-weight:600;
+  overflow-wrap:anywhere;
+}
+
+.prize-name-tools{
+  margin-top:16px;
+  padding:12px;
+  border:1px solid #e5e5e5;
+  border-radius:10px;
+  background:#fafafa;
+}
+
+.prize-name-tools textarea{
+  min-height:110px;
+  margin-top:8px;
+}
+
+.prize-file-row{
+  display:flex;
+  align-items:flex-start;
+  gap:12px;
+}
+
+.prize-thumb{
+  width:72px;
+  height:72px;
+  flex:0 0 72px;
+  object-fit:cover;
+  border:1px solid #e5e5e5;
+  border-radius:8px;
+  background:#f2f2f2;
+}
+
+.prize-file-details{
+  flex:1;
+  min-width:0;
+}
+
+.prize-file-details select,
+.prize-file-details input{
+  margin-top:7px;
+}
+
+.prize-name-edit-row{
+  display:flex;
+  gap:6px;
+  margin-top:7px;
+}
+
+.prize-name-edit-row input{
+  min-width:0;
+  flex:1;
+  margin:0;
+}
+
+.prize-name-edit-row button{
+  flex:0 0 auto;
+}
+
+.file-original-name{
+  color:#777;
+  font-size:11px;
+  overflow-wrap:anywhere;
+  margin-top:3px;
+}
+
+.item-meta{
+  color:#777;
+  font-size:12px;
+  margin-top:4px;
+}
+
+.status{
+  display:inline-block;
+  font-size:11px;
+  border-radius:20px;
+  padding:3px 8px;
+  margin-bottom:5px;
+}
+
+.exact{
+  background:#e0f4e6;
+  color:#21743b;
+}
+
+.candidate{
+  background:#fff0d8;
+  color:#96600c;
+}
+
+.missing{
+  background:#fce5e5;
+  color:#a83232;
+}
+
+.match-options{
+  margin-top:10px;
+}
+
+.match-options label{
+  display:flex;
+  gap:8px;
+  align-items:flex-start;
+  padding:7px 0;
+  border-top:1px solid #eee;
+  overflow-wrap:anywhere;
+}
+
+.match-options input{
+  width:auto;
+  margin-top:3px;
+}
+
+.notice{
+  background:#fff8e8;
+  border:1px solid #f0dfb5;
+  border-radius:8px;
+  padding:11px;
+  font-size:12px;
+  line-height:1.6;
+}
+
+.actions{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  margin-top:12px;
+}
+
+.listener-status{
+  font-size:12px;
+  color:#777;
+  margin-top:8px;
+}
+
+.download-done{
+  background:#e0f4e6;
+  color:#21743b;
+  border-radius:20px;
+  padding:3px 8px;
+  font-size:11px;
+  display:inline-block;
+  margin-top:5px;
+}
+
+.download-pending{
+  background:#fff0d8;
+  color:#96600c;
+  border-radius:20px;
+  padding:3px 8px;
+  font-size:11px;
+  display:inline-block;
+  margin-top:5px;
+}
+
+.download-info{
+  display:flex;
+  flex-direction:column;
+  gap:3px;
+  min-width:0;
+}
+
+.download-link{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  text-decoration:none;
+  flex-shrink:0;
+}
+
+.empty-message{
+  color:#888;
+  font-size:13px;
+  padding:8px 0;
+}
+
+@media(max-width:480px){
+  body{
+    padding:10px;
+  }
+
+  .section{
+    padding:14px;
+  }
+
+  .file-upload-row{
+    grid-template-columns:minmax(0,1fr) auto;
+    gap:5px;
+  }
+
+  .file-upload-row button{
+    padding:10px 9px;
+    font-size:12px;
+  }
+
+  .actions button{
+    flex:1;
+  }
+
+  .download-item-row{
+    align-items:flex-start;
+  }
+
+  .download-link{
+    padding:10px;
+  }
+
+  .prize-thumb{
+    width:62px;
+    height:62px;
+    flex-basis:62px;
+  }
+
+  .prize-file-row{
+    gap:9px;
+  }
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<h1>景品ファイル ZIP作成ツール</h1>
+
+<p class="sub">
+ガチャ結果から景品名を抽出し、登録したファイルを自動で探してZIPにまとめます。
+</p>
+
+<!-- =========================
+     ① 景品ファイル
+========================= -->
+
+<section class="section">
+
+<h2>① 景品ファイルのアップロード</h2>
+
+<p class="sub">
+最初に景品ファイルを登録します。
+登録したファイルはすべてのリスナーで共通利用できます。
+</p>
+
+<div class="file-upload-row">
+
+  <input
+    type="file"
+    id="fileInput"
+    multiple
+    accept="image/*,audio/*,video/*,.pdf"
+  >
+
+  <button id="resetFiles" class="danger">
+    景品全リセット
+  </button>
+
+</div>
+
+<div class="progress">
+  <div class="progress-bar" id="uploadProgress"></div>
+</div>
+
+<p class="sub" id="uploadStatus">ファイル未登録</p>
+
+<div class="prize-name-tools">
+  <strong>景品名称一覧（一括登録）</strong>
+  <p class="sub">
+    景品名称を1行に1つずつ入力して登録します。登録後、各ファイルの名称選択欄から割り当てできます。
+  </p>
+  <textarea id="prizeNameListInput" placeholder="アクリルスタンドA
+アクリルスタンドB
+壁紙1
+壁紙2"></textarea>
+  <div class="actions">
+    <button id="savePrizeNameList">名称一覧を保存</button>
+    <button id="clearPrizeNameList" class="secondary">一覧をクリア</button>
+  </div>
+  <p class="sub" id="prizeNameListStatus">名称一覧はまだ登録されていません。</p>
+</div>
+
+<div class="row" style="justify-content:space-between">
+  <strong id="fileCount">0ファイル</strong>
+  <strong id="fileSize">0MB</strong>
+</div>
+
+<div class="file-list" id="fileList"></div>
+
+</section>
+
+<!-- =========================
+     ② リスナー管理
+========================= -->
+
+<section class="section">
+
+<h2>② リスナー管理</h2>
+
+<p class="sub">新しいリスナーを追加</p>
+
+<div class="row">
+
+  <input
+    type="text"
+    id="newListenerName"
+    class="grow"
+    placeholder="リスナー名を入力"
+  >
+
+  <button id="addListener">追加</button>
+
+</div>
+
+<p class="sub" style="margin-top:18px">
+作業するリスナーを選択
+</p>
+
+<select id="listenerSelect"></select>
+
+<div class="actions">
+
+  <button class="secondary" id="renameListener">
+    名前編集
+  </button>
+
+  <button class="danger" id="deleteListener">
+    消去
+  </button>
+
+  <button class="danger" id="resetListeners">
+    全消去
+  </button>
+
+</div>
+
+<p class="listener-status" id="listenerStatus"></p>
+
+</section>
+
+<!-- =========================
+     ③ 結果入力
+========================= -->
+
+<section class="section">
+
+<h2>③ ガチャ結果の貼り付け</h2>
+
+<p class="sub">
+他のガチャツールの結果も、そのままコピーして貼り付けられます。
+</p>
+
+<textarea
+  id="resultText"
+  placeholder="ここにガチャ結果を貼り付け"
+></textarea>
+
+<div class="actions">
+
+  <button id="matchButton">結果を照合する</button>
+
+  <button class="secondary" id="clearResult">
+    結果をクリア
+  </button>
+
+</div>
+
+</section>
+
+<!-- =========================
+     ④ 照合結果
+========================= -->
+
+<section class="section">
+
+<h2>④ 照合結果</h2>
+
+<div id="matchSummary" class="sub">
+結果を照合すると、ここに表示されます。
+</div>
+
+<div class="match-list" id="matchList"></div>
+
+</section>
+
+<!-- =========================
+     ⑤ ZIP生成
+========================= -->
+
+<section class="section">
+
+<h2>⑤ ZIP生成</h2>
+
+<div class="notice">
+ZIPは1ファイルあたり約95MiBを目安に自動分割します。
+ファイル単位で分割するため、単独で上限を超えるファイルは単独ZIPになります。
+</div>
+
+<div class="actions">
+  <button id="zipButton">ZIPを生成する</button>
+</div>
+
+<p class="sub" id="zipStatus"></p>
+
+</section>
+
+<!-- =========================
+     ⑥ ダウンロード
+========================= -->
+
+<section class="section">
+
+<h2>⑥ ダウンロード</h2>
+
+<p class="sub">
+生成したZIPはリスナーごとに保存されます。
+別のリスナーに切り替えても、未ダウンロードのZIPは残ります。
+</p>
+
+<div class="download-list" id="downloadList">
+  <p class="empty-message">ZIP生成後、ここに表示されます。</p>
+</div>
+
+</section>
+
+</div>
+
+<script>
+
+/* =========================
+   基本設定
+========================= */
+
+const DB_NAME = "onroboStandalonePrizeDB";
+const DB_VERSION = 2;
+
+const ZIP_LIMIT = 95 * 1024 * 1024;
+
+let db;
+
+let files = [];
+
+let listeners = [];
+
+let currentListenerId = null;
+
+let currentZipUrls = [];
+
+let prizeNames = [];
+
+let previewUrls = [];
+
+/* =========================
+   IndexedDB
+========================= */
+
+function openDB(){
+
+  return new Promise((resolve,reject)=>{
+
+    const request=indexedDB.open(DB_NAME,DB_VERSION);
+
+    request.onupgradeneeded=e=>{
+
+      const database=e.target.result;
+
+      if(!database.objectStoreNames.contains("files")){
+
+        database.createObjectStore("files",{
+          keyPath:"id"
+        });
+
+      }
+
+      if(!database.objectStoreNames.contains("zips")){
+
+        const zipStore=database.createObjectStore("zips",{
+          keyPath:"id"
+        });
+
+        zipStore.createIndex("listenerId","listenerId",{
+          unique:false
+        });
+
+      }
+
+    };
+
+    request.onsuccess=e=>{
+
+      db=e.target.result;
+
+      resolve();
+
+    };
+
+    request.onerror=()=>reject(request.error);
+
+  });
+
+}
+
+function storeRequest(storeName,mode,callback){
+
+  return new Promise((resolve,reject)=>{
+
+    const tx=db.transaction(storeName,mode);
+
+    const store=tx.objectStore(storeName);
+
+    const request=callback(store);
+
+    request.onsuccess=()=>resolve(request.result);
+
+    request.onerror=()=>reject(request.error);
+
+    tx.onabort=()=>reject(tx.error);
+
+  });
+
+}
+
+function saveFile(record){
+
+  return storeRequest("files","readwrite",store=>
+    store.put(record)
+  );
+
+}
+
+function deleteFile(id){
+
+  return storeRequest("files","readwrite",store=>
+    store.delete(id)
+  );
+
+}
+
+function getAllFiles(){
+
+  return storeRequest("files","readonly",store=>
+    store.getAll()
+  );
+
+}
+
+function saveZip(record){
+
+  return storeRequest("zips","readwrite",store=>
+    store.put(record)
+  );
+
+}
+
+function getAllZips(){
+
+  return storeRequest("zips","readonly",store=>
+    store.getAll()
+  );
+
+}
+
+function getListenerZips(listenerId){
+
+  return storeRequest("zips","readonly",store=>
+    store.index("listenerId").getAll(listenerId)
+  );
+
+}
+
+function deleteListenerZips(listenerId){
+
+  return new Promise((resolve,reject)=>{
+
+    const tx=db.transaction("zips","readwrite");
+
+    const store=tx.objectStore("zips");
+
+    const index=store.index("listenerId");
+
+    const request=index.openCursor(
+      IDBKeyRange.only(listenerId)
+    );
+
+    request.onsuccess=()=>{
+
+      const cursor=request.result;
+
+      if(cursor){
+
+        cursor.delete();
+
+        cursor.continue();
+
+      }
+
+    };
+
+    tx.oncomplete=()=>resolve();
+
+    tx.onerror=()=>reject(tx.error);
+
+  });
+
+}
+
+function clearAllZips(){
+
+  return storeRequest("zips","readwrite",store=>
+    store.clear()
+  );
+
+}
+
+/* =========================
+   ローカルデータ
+========================= */
+
+function saveListeners(){
+
+  localStorage.setItem(
+    "onroboPrizeListeners",
+    JSON.stringify(listeners)
+  );
+
+}
+
+function loadListeners(){
+
+  const saved=localStorage.getItem(
+    "onroboPrizeListeners"
+  );
+
+  if(saved===null){
+
+    listeners=[
+      createListenerData("リスナー1")
+    ];
+
+  }else{
+
+    try{
+
+      listeners=JSON.parse(saved)||[];
+
+    }catch{
+
+      listeners=[];
+
+    }
+
+  }
+
+  listeners.forEach(listener=>{
+
+    if(!listener.selections){
+      listener.selections={};
+    }
+
+    if(!Array.isArray(listener.downloadedParts)){
+      listener.downloadedParts=[];
+    }
+
+    if(typeof listener.zipPartCount!=="number"){
+      listener.zipPartCount=0;
+    }
+
+  });
+
+  currentListenerId=
+    listeners.length ? listeners[0].id : null;
+
+  saveListeners();
+
+}
+
+function createListenerData(name){
+
+  return {
+
+    id:crypto.randomUUID(),
+
+    name,
+
+    result:"",
+
+    selections:{},
+
+    matched:false,
+
+    generatedAt:null,
+
+    zipPartCount:0,
+
+    downloadedParts:[]
+
+  };
+
+}
+
+function currentListener(){
+
+  return listeners.find(x=>
+    x.id===currentListenerId
+  );
+
+}
+
+function saveCurrent(){
+
+  const listener=currentListener();
+
+  if(!listener)return;
+
+  listener.result=
+    document.getElementById("resultText").value;
+
+  saveListeners();
+
+}
+
+/* =========================
+   ZIP URL管理
+========================= */
+
+function clearZipUrls(){
+
+  currentZipUrls.forEach(url=>{
+
+    URL.revokeObjectURL(url);
+
+  });
+
+  currentZipUrls=[];
+
+}
+
+/* =========================
+   リスナー状態
+========================= */
+
+function getListenerStatus(listener){
+
+  if(!listener.generatedAt){
+
+    return "ZIP未生成";
+
+  }
+
+  const total=listener.zipPartCount||0;
+
+  const downloaded=
+    (listener.downloadedParts||[]).length;
+
+  if(total>0 && downloaded>=total){
+
+    return "ZIPダウンロード操作済み";
+
+  }
+
+  return "ZIP生成済み・未ダウンロード";
+
+}
+
+/* =========================
+   リスナー一覧表示
+========================= */
+
+function renderListeners(){
+
+  const select=
+    document.getElementById("listenerSelect");
+
+  select.innerHTML="";
+
+  if(!listeners.length){
+
+    const option=document.createElement("option");
+
+    option.value="";
+
+    option.textContent="リスナー未登録";
+
+    select.appendChild(option);
+
+    select.disabled=true;
+
+    currentListenerId=null;
+
+  }else{
+
+    select.disabled=false;
+
+    listeners.forEach(listener=>{
+
+      const option=document.createElement("option");
+
+      option.value=listener.id;
+
+      option.textContent=
+        listener.name+
+        " （"+getListenerStatus(listener)+"）";
+
+      select.appendChild(option);
+
+    });
+
+    if(!listeners.some(x=>x.id===currentListenerId)){
+
+      currentListenerId=listeners[0].id;
+
+    }
+
+    select.value=currentListenerId;
+
+  }
+
+  renderCurrentListener();
+
+}
+
+/* =========================
+   現在のリスナー表示
+========================= */
+
+function renderCurrentListener(){
+
+  const listener=currentListener();
+
+  const resultText=
+    document.getElementById("resultText");
+
+  const status=
+    document.getElementById("listenerStatus");
+
+  if(!listener){
+
+    resultText.value="";
+
+    status.textContent=
+      "リスナーが登録されていません。上の入力欄から追加してください。";
+
+    document.getElementById("matchList").innerHTML="";
+
+    document.getElementById("matchSummary").textContent=
+      "リスナーを追加してください。";
+
+    renderDownloads();
+
+    return;
+
+  }
+
+  resultText.value=listener.result||"";
+
+  status.textContent=
+    "現在の作業対象："+listener.name;
+
+  renderMatches();
+
+  renderDownloads();
+
+}
+
+/* =========================
+   リスナー切り替え
+========================= */
+
+document.getElementById("listenerSelect")
+.addEventListener("change",e=>{
+
+  saveCurrent();
+
+  currentListenerId=e.target.value||null;
+
+  renderCurrentListener();
+
+});
+
+/* =========================
+   リスナー追加
+========================= */
+
+function addNewListener(){
+
+  const input=
+    document.getElementById("newListenerName");
+
+  const name=input.value.trim();
+
+  if(!name){
+
+    alert("リスナー名を入力してください。");
+
+    return;
+
+  }
+
+  const listener=createListenerData(name);
+
+  listeners.push(listener);
+
+  currentListenerId=listener.id;
+
+  input.value="";
+
+  saveListeners();
+
+  renderListeners();
+
+}
+
+document.getElementById("addListener")
+.addEventListener("click",addNewListener);
+
+document.getElementById("newListenerName")
+.addEventListener("keydown",e=>{
+
+  if(e.key==="Enter"){
+
+    addNewListener();
+
+  }
+
+});
+
+/* =========================
+   リスナー名編集
+========================= */
+
+document.getElementById("renameListener")
+.addEventListener("click",()=>{
+
+  const listener=currentListener();
+
+  if(!listener){
+
+    alert("リスナーが選択されていません。");
+
+    return;
+
+  }
+
+  const name=prompt(
+    "新しいリスナー名を入力してください。",
+    listener.name
+  );
+
+  if(name===null)return;
+
+  const trimmed=name.trim();
+
+  if(!trimmed){
+
+    alert("リスナー名を入力してください。");
+
+    return;
+
+  }
+
+  listener.name=trimmed;
+
+  saveListeners();
+
+  renderListeners();
+
+});
+
+/* =========================
+   リスナー消去
+========================= */
+
+document.getElementById("deleteListener")
+.addEventListener("click",async()=>{
+
+  const listener=currentListener();
+
+  if(!listener){
+
+    alert("消去するリスナーがいません。");
+
+    return;
+
+  }
+
+  if(!confirm(
+    listener.name+" を消去しますか？\n"+
+    "このリスナーの結果テキストとZIPも削除されます。"
+  ))return;
+
+  try{
+
+    await deleteListenerZips(listener.id);
+
+    listeners=listeners.filter(x=>
+      x.id!==listener.id
+    );
+
+    currentListenerId=
+      listeners.length ? listeners[0].id : null;
+
+    saveListeners();
+
+    clearZipUrls();
+
+    renderListeners();
+
+    document.getElementById("zipStatus").textContent="";
+
+  }catch(error){
+
+    console.error(error);
+
+    alert("リスナーの消去に失敗しました。");
+
+  }
+
+});
+
+/* =========================
+   リスナー全消去
+========================= */
+
+document.getElementById("resetListeners")
+.addEventListener("click",async()=>{
+
+  if(!listeners.length){
+
+    alert("消去するリスナーがいません。");
+
+    return;
+
+  }
+
+  if(!confirm(
+    "登録されているすべてのリスナーを消去しますか？\n\n"+
+    "・すべてのリスナー名\n"+
+    "・結果テキスト\n"+
+    "・照合結果と選択内容\n"+
+    "・すべての生成済みZIP\n\n"+
+    "景品ファイルは残ります。\n"+
+    "この操作は元に戻せません。"
+  ))return;
+
+  try{
+
+    await clearAllZips();
+
+    listeners=[];
+
+    currentListenerId=null;
+
+    saveListeners();
+
+    clearZipUrls();
+
+    renderListeners();
+
+    document.getElementById("zipStatus").textContent="";
+
+  }catch(error){
+
+    console.error(error);
+
+    alert("全消去に失敗しました。");
+
+  }
+
+});
+
+/* =========================
+   景品名称一覧
+========================= */
+
+function getBaseFileName(fileName){
+
+  return fileName.replace(/\.[^.]+$/,"");
+
+}
+
+function loadPrizeNames(){
+
+  try{
+
+    const saved=localStorage.getItem("onroboPrizeNameList");
+
+    prizeNames=Array.isArray(JSON.parse(saved||"[]"))
+      ? JSON.parse(saved||"[]")
+      : [];
+
+  }catch{
+
+    prizeNames=[];
+
+  }
+
+  document.getElementById("prizeNameListInput").value=
+    prizeNames.join("\n");
+
+  updatePrizeNameListStatus();
+
+}
+
+function savePrizeNames(){
+
+  localStorage.setItem(
+    "onroboPrizeNameList",
+    JSON.stringify(prizeNames)
+  );
+
+  updatePrizeNameListStatus();
+
+}
+
+function updatePrizeNameListStatus(){
+
+  document.getElementById("prizeNameListStatus").textContent=
+    prizeNames.length
+      ? prizeNames.length+"件の景品名称を登録しています。"
+      : "名称一覧はまだ登録されていません。";
+
+}
+
+function invalidateAllMatches(){
+
+  listeners.forEach(listener=>{
+
+    listener.matched=false;
+
+    listener.selections={};
+
+  });
+
+  saveListeners();
+
+  renderMatches();
+
+}
+
+document.getElementById("savePrizeNameList")
+.addEventListener("click",()=>{
+
+  const input=document.getElementById("prizeNameListInput").value;
+
+  const names=[...new Set(
+    input.split(/\r?\n/).map(name=>name.trim()).filter(Boolean)
+  )];
+
+  prizeNames=names;
+
+  savePrizeNames();
+
+  renderFileList();
+
+  alert(names.length+"件の景品名称を登録しました。");
+
+});
+
+document.getElementById("clearPrizeNameList")
+.addEventListener("click",()=>{
+
+  if(!confirm("景品名称一覧を削除しますか？\n各ファイルに設定済みの名称は変更されません。"))return;
+
+  prizeNames=[];
+
+  document.getElementById("prizeNameListInput").value="";
+
+  savePrizeNames();
+
+  renderFileList();
+
+});
+
+/* =========================
+   ファイルサイズ表示
+========================= */
+
+function formatSize(bytes){
+
+  return (bytes/1024/1024).toFixed(2)+"MB";
+
+}
+
+/* =========================
+   ファイルアップロード
+========================= */
+
+document.getElementById("fileInput")
+.addEventListener("change",async e=>{
+
+  const selected=[...e.target.files];
+
+  if(!selected.length)return;
+
+  const progress=
+    document.getElementById("uploadProgress");
+
+  const status=
+    document.getElementById("uploadStatus");
+
+  let done=0;
+
+  let failed=0;
+
+  for(const file of selected){
+
+    const record={
+
+      id:crypto.randomUUID(),
+
+      name:file.name,
+
+      displayName:getBaseFileName(file.name),
+
+      size:file.size,
+
+      type:file.type,
+
+      blob:file
+
+    };
+
+    try{
+
+      await saveFile(record);
+
+    }catch(error){
+
+      console.error(error);
+
+      failed++;
+
+    }
+
+    done++;
+
+    progress.style.width=
+      (done/selected.length*100)+"%";
+
+    status.textContent=
+      done+"/"+selected.length+" ファイル処理済み";
+
+  }
+
+  e.target.value="";
+
+  await refreshFiles();
+
+  if(failed){
+
+    alert(
+      failed+"件のファイルを保存できませんでした。端末の保存容量を確認してください。"
+    );
+
+  }else{
+
+    status.textContent=
+      selected.length+"ファイルの登録が完了しました。";
+
+  }
+
+});
+
+async function refreshFiles(){
+
+  files=await getAllFiles();
+
+  const total=files.reduce(
+    (sum,file)=>sum+file.size,
+    0
+  );
+
+  document.getElementById("fileCount").textContent=
+    files.length+"ファイル";
+
+  document.getElementById("fileSize").textContent=
+    formatSize(total);
+
+  renderFileList();
+
+  renderMatches();
+
+}
+
+/* =========================
+   景品一覧表示
+========================= */
+
+function renderFileList(){
+
+  const area=document.getElementById("fileList");
+
+  previewUrls.forEach(url=>URL.revokeObjectURL(url));
+
+  previewUrls=[];
+
+  area.innerHTML="";
+
+  if(!files.length){
+
+    const p=document.createElement("p");
+
+    p.className="empty-message";
+
+    p.textContent="景品ファイルは登録されていません。";
+
+    area.appendChild(p);
+
+    return;
+
+  }
+
+  files.forEach(file=>{
+
+    const div=document.createElement("div");
+
+    div.className="item";
+
+    const row=document.createElement("div");
+
+    row.className="prize-file-row";
+
+    const thumb=document.createElement(
+      file.type&&file.type.startsWith("image/")?"img":"div"
+    );
+
+    thumb.className="prize-thumb";
+
+    if(thumb.tagName==="IMG"){
+
+      const url=URL.createObjectURL(file.blob);
+
+      previewUrls.push(url);
+
+      thumb.src=url;
+
+      thumb.alt=file.name;
+
+    }else{
+
+      thumb.style.display="flex";
+
+      thumb.style.alignItems="center";
+
+      thumb.style.justifyContent="center";
+
+      thumb.style.fontSize="12px";
+
+      thumb.style.color="#777";
+
+      thumb.textContent=
+        (file.name.split(".").pop()||"FILE").toUpperCase().slice(0,6);
+
+    }
+
+    const info=document.createElement("div");
+
+    info.className="prize-file-details";
+
+    const title=document.createElement("div");
+
+    title.className="item-title";
+
+    title.textContent=file.displayName||getBaseFileName(file.name);
+
+    const original=document.createElement("div");
+
+    original.className="file-original-name";
+
+    original.textContent="元ファイル："+file.name;
+
+    const meta=document.createElement("div");
+
+    meta.className="item-meta";
+
+    meta.textContent=formatSize(file.size);
+
+    const select=document.createElement("select");
+
+    const blank=document.createElement("option");
+
+    blank.value="";
+
+    blank.textContent="名称一覧から選択（任意）";
+
+    select.appendChild(blank);
+
+    prizeNames.forEach(name=>{
+
+      const option=document.createElement("option");
+
+      option.value=name;
+
+      option.textContent=name;
+
+      select.appendChild(option);
+
+    });
+
+    if(file.displayName && !prizeNames.includes(file.displayName)){
+
+      const current=document.createElement("option");
+
+      current.value=file.displayName;
+
+      current.textContent=file.displayName+"（現在の設定）";
+
+      select.appendChild(current);
+
+    }
+
+    select.value=prizeNames.includes(file.displayName)?file.displayName:"";
+
+    select.addEventListener("change",async()=>{
+
+      if(!select.value)return;
+
+      await updateFileDisplayName(file,select.value);
+
+    });
+
+    const editRow=document.createElement("div");
+
+    editRow.className="prize-name-edit-row";
+
+    const edit=document.createElement("input");
+
+    edit.type="text";
+
+    edit.value=file.displayName||getBaseFileName(file.name);
+
+    edit.placeholder="照合に使う景品名称";
+
+    const save=document.createElement("button");
+
+    save.className="secondary small";
+
+    save.textContent="名称保存";
+
+    save.onclick=async()=>{
+
+      const value=edit.value.trim();
+
+      if(!value){
+
+        alert("景品名称を入力してください。");
+
+        return;
+
+      }
+
+      await updateFileDisplayName(file,value);
+
+    };
+
+    editRow.append(edit,save);
+
+    info.append(title,original,meta,select,editRow);
+
+    const del=document.createElement("button");
+
+    del.className="danger small";
+
+    del.textContent="削除";
+
+    del.onclick=async()=>{
+
+      if(!confirm(file.name+" を削除しますか？"))return;
+
+      try{
+
+        await deleteFile(file.id);
+
+        await refreshFiles();
+
+      }catch(error){
+
+        console.error(error);
+
+        alert("ファイルの削除に失敗しました。");
+
+      }
+
+    };
+
+    row.append(thumb,info,del);
+
+    div.appendChild(row);
+
+    area.appendChild(div);
+
+  });
+
+}
+
+async function updateFileDisplayName(file,value){
+
+  const next={...file,displayName:value};
+
+  try{
+
+    await saveFile(next);
+
+    files=files.map(item=>item.id===file.id?next:item);
+
+    invalidateAllMatches();
+
+    renderFileList();
+
+    document.getElementById("uploadStatus").textContent=
+      "「"+file.name+"」の景品名称を「"+value+"」に設定しました。";
+
+  }catch(error){
+
+    console.error(error);
+
+    alert("景品名称の保存に失敗しました。");
+
+  }
+
+}
+
+/* =========================
+   景品ファイル全リセット
+========================= */
+
+document.getElementById("resetFiles")
+.addEventListener("click",async()=>{
+
+  if(!files.length){
+
+    alert("登録されている景品ファイルがありません。");
+
+    return;
+
+  }
+
+  if(!confirm(
+    "登録されているすべての景品ファイルを削除しますか？\n\n"+
+    "・アップロードした景品ファイル\n"+
+    "・すべてのリスナーの照合結果と選択内容\n"+
+    "・すべてのリスナーの生成済みZIP\n\n"+
+    "リスナー名と貼り付けた結果テキストは残ります。\n"+
+    "この操作は元に戻せません。"
+  ))return;
+
+  try{
+
+    await storeRequest("files","readwrite",store=>
+      store.clear()
+    );
+
+    await clearAllZips();
+
+    listeners.forEach(listener=>{
+
+      listener.selections={};
+
+      listener.matched=false;
+
+      listener.generatedAt=null;
+
+      listener.zipPartCount=0;
+
+      listener.downloadedParts=[];
+
+    });
+
+    saveListeners();
+
+    clearZipUrls();
+
+    await refreshFiles();
+
+    renderListeners();
+
+    document.getElementById("uploadProgress").style.width="0%";
+
+    document.getElementById("uploadStatus").textContent=
+      "すべての景品ファイルを削除しました。";
+
+    document.getElementById("zipStatus").textContent="";
+
+    alert("景品ファイルをすべてリセットしました。");
+
+  }catch(error){
+
+    console.error(error);
+
+    alert("景品ファイルのリセットに失敗しました。");
+
+  }
+
+});
+
+/* =========================
+   結果テキスト解析
+========================= */
+
+function normalizeName(value){
+
+  return value
+    .normalize("NFKC")
+    .toLowerCase()
+    .replace(/[「」『』"'"]/g,"")
+    .replace(/\s+/g,"")
+    .trim();
+
+}
+
+function parseResult(text){
+
+  const lines=text.split(/\r?\n/);
+
+  const results=new Map();
+
+  for(let line of lines){
+
+    line=line.trim();
+
+    if(!line)continue;
+
+    if(/^(合計|🌟|【.*】$)/.test(line))continue;
+
+    line=line.replace(
+      /^[・●○◆◇■□▶▷\-*]+\s*/,
+      ""
+    );
+
+    line=line.replace(
+      /^(N|R|SR|SSR|SS|LR|UR|MR)\s+/i,
+      ""
+    );
+
+    line=line.replace(
+      /\s*[×x＊]\s*[\d,]+(?:個|回|枚|本|点)?\s*$/i,
+      ""
+    );
+
+    line=line.replace(
+      /\s*[\d,]+\s*(?:個|回|枚|本|点)\s*$/,
+      ""
+    );
+
+    line=line.replace(/^【(.+)】$/,"$1");
+
+    line=line.trim();
+
+    if(!line)continue;
+
+    const key=normalizeName(line);
+
+    if(!key)continue;
+
+    if(!results.has(key)){
+
+      results.set(key,{
+
+        name:line,
+
+        key,
+
+        count:1
+
+      });
+
+    }else{
+
+      results.get(key).count++;
+
+    }
+
+  }
+
+  return [...results.values()];
+
+}
+
+/* =========================
+   類似候補判定
+========================= */
+
+function levenshtein(a,b){
+
+  const matrix=[];
+
+  for(let i=0;i<=b.length;i++){
+
+    matrix[i]=[i];
+
+  }
+
+  for(let j=0;j<=a.length;j++){
+
+    matrix[0][j]=j;
+
+  }
+
+  for(let i=1;i<=b.length;i++){
+
+    for(let j=1;j<=a.length;j++){
+
+      matrix[i][j]=
+        b.charAt(i-1)===a.charAt(j-1)
+          ? matrix[i-1][j-1]
+          : Math.min(
+              matrix[i-1][j-1]+1,
+              matrix[i][j-1]+1,
+              matrix[i-1][j]+1
+            );
+
+    }
+
+  }
+
+  return matrix[b.length][a.length];
+
+}
+
+function findCandidates(prize){
+
+  const exact=[];
+
+  const candidates=[];
+
+  for(const file of files){
+
+    const base=file.displayName||getBaseFileName(file.name);
+
+    const normalized=normalizeName(base);
+
+    if(normalized===prize.key){
+
+      exact.push(file);
+
+      continue;
+
+    }
+
+    const contains=
+      normalized.includes(prize.key) ||
+      prize.key.includes(normalized);
+
+    const distance=levenshtein(
+      normalized,
+      prize.key
+    );
+
+    const similarity=
+      1-distance/
+      Math.max(normalized.length,prize.key.length,1);
+
+    if(contains || similarity>=0.65){
+
+      candidates.push({
+
+        file,
+
+        similarity
+
+      });
+
+    }
+
+  }
+
+  candidates.sort((a,b)=>
+    b.similarity-a.similarity
+  );
+
+  return {
+
+    exact,
+
+    candidates:candidates.slice(0,8)
+
+  };
+
+}
+
+/* =========================
+   結果入力変更
+========================= */
+
+document.getElementById("resultText")
+.addEventListener("input",()=>{
+
+  const listener=currentListener();
+
+  if(!listener)return;
+
+  listener.result=
+    document.getElementById("resultText").value;
+
+  listener.matched=false;
+
+  listener.selections={};
+
+  saveListeners();
+
+});
+
+/* =========================
+   結果クリア
+========================= */
+
+document.getElementById("clearResult")
+.addEventListener("click",()=>{
+
+  if(!currentListener())return;
+
+  if(!confirm("結果テキストをクリアしますか？"))return;
+
+  const listener=currentListener();
+
+  listener.result="";
+
+  listener.selections={};
+
+  listener.matched=false;
+
+  document.getElementById("resultText").value="";
+
+  saveListeners();
+
+  renderMatches();
+
+});
+
+/* =========================
+   照合処理
+========================= */
+
+document.getElementById("matchButton")
+.addEventListener("click",()=>{
+
+  const listener=currentListener();
+
+  if(!listener){
+
+    alert("先にリスナーを追加してください。");
+
+    return;
+
+  }
+
+  listener.result=
+    document.getElementById("resultText").value;
+
+  listener.selections={};
+
+  listener.matched=true;
+
+  const prizes=parseResult(listener.result);
+
+  prizes.forEach(prize=>{
+
+    const result=findCandidates(prize);
+
+    if(result.exact.length===1){
+
+      listener.selections[prize.key]=[
+        result.exact[0].id
+      ];
+
+    }else{
+
+      listener.selections[prize.key]=[];
+
+    }
+
+  });
+
+  saveListeners();
+
+  renderMatches();
+
+});
+
+/* =========================
+   照合結果表示
+========================= */
+
+function renderMatches(){
+
+  const listener=currentListener();
+
+  const area=document.getElementById("matchList");
+
+  const summary=document.getElementById("matchSummary");
+
+  area.innerHTML="";
+
+  if(!listener || !listener.matched){
+
+    summary.textContent=
+      listener
+        ? "結果を照合すると、ここに表示されます。"
+        : "リスナーを追加してください。";
+
+    return;
+
+  }
+
+  const prizes=parseResult(listener.result);
+
+  let exactCount=0;
+
+  let candidateCount=0;
+
+  let missingCount=0;
+
+  prizes.forEach(prize=>{
+
+    const result=findCandidates(prize);
+
+    const selected=
+      listener.selections[prize.key]||[];
+
+    const div=document.createElement("div");
+
+    div.className="item";
+
+    let statusText;
+
+    let statusClass;
+
+    if(result.exact.length===1){
+
+      statusText="完全一致";
+
+      statusClass="exact";
+
+      exactCount++;
+
+    }else if(
+      result.exact.length>1 ||
+      result.candidates.length
+    ){
+
+      statusText="候補あり・要確認";
+
+      statusClass="candidate";
+
+      candidateCount++;
+
+    }else{
+
+      statusText="未発見";
+
+      statusClass="missing";
+
+      missingCount++;
+
+    }
+
+    const badge=document.createElement("span");
+
+    badge.className="status "+statusClass;
+
+    badge.textContent=statusText;
+
+    const title=document.createElement("div");
+
+    title.className="item-title";
+
+    title.textContent=
+      prize.name+" ×"+prize.count;
+
+    const options=document.createElement("div");
+
+    options.className="match-options";
+
+    const allCandidates=[
+
+      ...result.exact.map(file=>({
+
+        file,
+
+        exact:true
+
+      })),
+
+      ...result.candidates.map(item=>({
+
+        ...item,
+
+        exact:false
+
+      }))
+
+    ];
+
+    if(allCandidates.length){
+
+      allCandidates.forEach(item=>{
+
+        const label=document.createElement("label");
+
+        const checkbox=document.createElement("input");
+
+        checkbox.type="checkbox";
+
+        checkbox.checked=
+          selected.includes(item.file.id);
+
+        checkbox.onchange=()=>{
+
+          const current=
+            listener.selections[prize.key]||[];
+
+          if(checkbox.checked){
+
+            if(!current.includes(item.file.id)){
+
+              current.push(item.file.id);
+
+            }
+
+          }else{
+
+            const index=current.indexOf(item.file.id);
+
+            if(index>=0){
+
+              current.splice(index,1);
+
+            }
+
+          }
+
+          listener.selections[prize.key]=current;
+
+          saveListeners();
+
+        };
+
+        const text=document.createElement("span");
+
+        text.textContent=
+          (item.file.displayName||getBaseFileName(item.file.name))+
+          " ／ "+item.file.name+
+          (item.exact ? " （完全一致）" : " （候補）");
+
+        label.append(checkbox,text);
+
+        options.appendChild(label);
+
+      });
+
+    }else{
+
+      const none=document.createElement("p");
+
+      none.className="sub";
+
+      none.textContent="一致するファイルがありません。";
+
+      options.appendChild(none);
+
+    }
+
+    div.append(badge,title,options);
+
+    area.appendChild(div);
+
+  });
+
+  summary.textContent=
+    "景品 "+prizes.length+"種類 / 完全一致 "+
+    exactCount+"件 / 候補 "+candidateCount+
+    "件 / 未発見 "+missingCount+"件";
+
+}
+
+/* =========================
+   ZIP対象取得
+========================= */
+
+function getSelectedFiles(){
+
+  const listener=currentListener();
+
+  if(!listener)return [];
+
+  const ids=new Set();
+
+  Object.values(listener.selections||{}).forEach(list=>{
+
+    list.forEach(id=>ids.add(id));
+
+  });
+
+  return files.filter(file=>ids.has(file.id));
+
+}
+
+/* =========================
+   ZIP分割
+========================= */
+
+function makeBatches(selected){
+
+  const batches=[];
+
+  let current=[];
+
+  let currentSize=0;
+
+  for(const file of selected){
+
+    if(
+      current.length &&
+      currentSize+file.size>ZIP_LIMIT
+    ){
+
+      batches.push(current);
+
+      current=[];
+
+      currentSize=0;
+
+    }
+
+    if(file.size>ZIP_LIMIT){
+
+      if(current.length){
+
+        batches.push(current);
+
+        current=[];
+
+        currentSize=0;
+
+      }
+
+      batches.push([file]);
+
+      continue;
+
+    }
+
+    current.push(file);
+
+    currentSize+=file.size;
+
+  }
+
+  if(current.length){
+
+    batches.push(current);
+
+  }
+
+  return batches;
+
+}
+
+/* =========================
+   ZIP生成
+========================= */
+
+document.getElementById("zipButton")
+.addEventListener("click",async()=>{
+
+  const listener=currentListener();
+
+  if(!listener){
+
+    alert("先にリスナーを追加してください。");
+
+    return;
+
+  }
+
+  if(!window.JSZip){
+
+    alert(
+      "ZIP作成ライブラリを読み込めませんでした。通信環境を確認してください。"
+    );
+
+    return;
+
+  }
+
+  const selected=getSelectedFiles();
+
+  if(!selected.length){
+
+    alert("ZIPに含めるファイルが選択されていません。");
+
+    return;
+
+  }
+
+  const batches=makeBatches(selected);
+
+  const oversized=batches.filter(batch=>
+    batch.length===1 &&
+    batch[0].size>ZIP_LIMIT
+  );
+
+  if(oversized.length){
+
+    const names=oversized.map(x=>x[0].name).join("\n");
+
+    if(!confirm(
+      "次のファイルは95MiBを超えています。\n"+
+      "単独のZIPとして生成します。\n\n"+
+      names+
+      "\n\n続行しますか？"
+    ))return;
+
+  }else{
+
+    if(!confirm(
+      selected.length+"ファイルを"+
+      batches.length+"個のZIPにまとめます。\n"+
+      "このリスナーの以前のZIPは置き換えられます。\n\n"+
+      "よろしいですか？"
+    ))return;
+
+  }
+
+  const button=document.getElementById("zipButton");
+
+  const status=document.getElementById("zipStatus");
+
+  button.disabled=true;
+
+  status.textContent="ZIPを生成しています...";
+
+  try{
+
+    await deleteListenerZips(listener.id);
+
+    listener.generatedAt=null;
+
+    listener.zipPartCount=0;
+
+    listener.downloadedParts=[];
+
+    saveListeners();
+
+    clearZipUrls();
+
+    renderListeners();
+
+    const generatedRecords=[];
+
+    for(let i=0;i<batches.length;i++){
+
+      const zip=new JSZip();
+
+      for(const file of batches[i]){
+
+        zip.file(file.name,file.blob);
+
+      }
+
+      status.textContent=
+        "ZIP生成中 "+(i+1)+"/"+batches.length;
+
+      const blob=await zip.generateAsync({
+
+        type:"blob",
+
+        compression:"STORE"
+
+      });
+
+      generatedRecords.push({
+
+        id:crypto.randomUUID(),
+
+        listenerId:listener.id,
+
+        name:
+          safeFileName(listener.name)+
+          "_景品_"+(i+1)+".zip",
+
+        size:blob.size,
+
+        blob,
+
+        partIndex:i,
+
+        downloaded:false,
+
+        generatedAt:new Date().toISOString()
+
+      });
+
+    }
+
+    for(const record of generatedRecords){
+
+      await saveZip(record);
+
+    }
+
+    listener.generatedAt=new Date().toISOString();
+
+    listener.zipPartCount=generatedRecords.length;
+
+    listener.downloadedParts=[];
+
+    saveListeners();
+
+    renderListeners();
+
+    status.textContent=
+      "ZIP生成完了！ "+batches.length+"個のZIPを保存しました。";
+
+  }catch(error){
+
+    console.error(error);
+
+    try{
+
+      await deleteListenerZips(listener.id);
+
+    }catch(cleanupError){
+
+      console.error(cleanupError);
+
+    }
+
+    listener.generatedAt=null;
+
+    listener.zipPartCount=0;
+
+    listener.downloadedParts=[];
+
+    saveListeners();
+
+    renderListeners();
+
+    status.textContent="ZIP生成に失敗しました。";
+
+    alert(
+      "ZIPの生成または保存に失敗しました。\n"+
+      "端末の空き容量やメモリを確認してください。"
+    );
+
+  }finally{
+
+    button.disabled=false;
+
+  }
+
+});
+
+function safeFileName(name){
+
+  return name.replace(/[\\/:*?"<>|]/g,"_");
+
+}
+
+/* =========================
+   ダウンロード表示
+========================= */
+
+async function renderDownloads(){
+
+  clearZipUrls();
+
+  const area=document.getElementById("downloadList");
+
+  area.innerHTML="";
+
+  const listener=currentListener();
+
+  if(!listener){
+
+    const p=document.createElement("p");
+
+    p.className="empty-message";
+
+    p.textContent="リスナーを追加してください。";
+
+    area.appendChild(p);
+
+    return;
+
+  }
+
+  const zips=await getListenerZips(listener.id);
+
+  zips.sort((a,b)=>a.partIndex-b.partIndex);
+
+  if(!zips.length){
+
+    const p=document.createElement("p");
+
+    p.className="empty-message";
+
+    p.textContent="このリスナーのZIPはまだありません。";
+
+    area.appendChild(p);
+
+    return;
+
+  }
+
+  const downloaded=zips.filter(x=>x.downloaded).length;
+
+  const summary=document.createElement("p");
+
+  summary.className="sub";
+
+  summary.textContent=
+    "ダウンロード操作済み："+downloaded+"/"+zips.length+"個";
+
+  area.appendChild(summary);
+
+  zips.forEach(zip=>{
+
+    const div=document.createElement("div");
+
+    div.className="item";
+
+    const row=document.createElement("div");
+
+    row.className="row download-item-row";
+
+    const info=document.createElement("div");
+
+    info.className="download-info grow";
+
+    const title=document.createElement("div");
+
+    title.className="item-title";
+
+    title.textContent=zip.name;
+
+    const meta=document.createElement("div");
+
+    meta.className="item-meta";
+
+    meta.textContent=formatSize(zip.size);
+
+    info.append(title,meta);
+
+    const status=document.createElement("span");
+
+    status.className=
+      zip.downloaded
+        ? "download-done"
+        : "download-pending";
+
+    status.textContent=
+      zip.downloaded
+        ? "ダウンロード操作済み"
+        : "未ダウンロード";
+
+    info.appendChild(status);
+
+    const url=URL.createObjectURL(zip.blob);
+
+    currentZipUrls.push(url);
+
+    const link=document.createElement("a");
+
+    link.className="button download-link";
+
+    link.href=url;
+
+    link.download=zip.name;
+
+    link.textContent="ダウンロード";
+
+    link.addEventListener("click",async()=>{
+
+      try{
+
+        zip.downloaded=true;
+
+        await saveZip(zip);
+
+        const target=listeners.find(x=>
+          x.id===zip.listenerId
+        );
+
+        if(target){
+
+          if(!target.downloadedParts.includes(zip.partIndex)){
+
+            target.downloadedParts.push(zip.partIndex);
+
+          }
+
+          saveListeners();
+
+          renderListeners();
+
+          updateDownloadSummary();
+
+        }
+
+      }catch(error){
+
+        console.error(error);
+
+      }
+
+    });
+
+    row.append(info,link);
+
+    div.appendChild(row);
+
+    area.appendChild(div);
+
+  });
+
+}
+
+function updateDownloadSummary(){
+
+  const area=document.getElementById("downloadList");
+
+  const listener=currentListener();
+
+  if(!listener)return;
+
+  const summary=area.querySelector(".sub");
+
+  if(!summary)return;
+
+  const total=listener.zipPartCount||0;
+
+  const downloaded=
+    (listener.downloadedParts||[]).length;
+
+  summary.textContent=
+    "ダウンロード操作済み："+downloaded+"/"+total+"個";
+
+}
+
+/* =========================
+   起動処理
+========================= */
+
+async function init(){
+
+  try{
+
+    await openDB();
+
+    loadListeners();
+
+    loadPrizeNames();
+
+    await refreshFiles();
+
+    renderListeners();
+
+  }catch(error){
+
+    console.error(error);
+
+    alert(
+      "データベースを開けませんでした。\n"+
+      "ブラウザの設定や保存容量を確認してください。"
+    );
+
+  }
+
+}
+
+init();
+
+</script>
+
+</body>
+</html>
