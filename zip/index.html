@@ -723,6 +723,36 @@ ZIPは1ファイルあたり約95MiBを目安に自動分割します。
 </section>
 
 </div>
+<!-- =========================
+     使い方ヘルプ
+========================= -->
+
+<div
+  id="helpModal"
+  class="help-modal"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="helpTitle"
+>
+  <div class="help-dialog">
+
+    <div class="help-header">
+      <h2 id="helpTitle">使い方ガイド</h2>
+      <button
+        type="button"
+        id="helpClose"
+        class="help-close"
+      >
+        閉じる
+      </button>
+    </div>
+
+    <div id="helpContent" class="help-content">
+      <p class="help-loading">ヘルプを読み込んでいます...</p>
+    </div>
+
+  </div>
+</div>
 
 <script>
 
@@ -3016,37 +3046,162 @@ document.addEventListener("keydown",e=>{
 
 });
 init();
+  /* =========================
+   ヘルプ表示
+========================= */
 
+const helpModal=document.getElementById("helpModal");
+const helpContent=document.getElementById("helpContent");
+
+let helpLoaded=false;
+
+function renderHelp(data){
+
+  helpContent.replaceChildren();
+
+  if(!data.sections || !Array.isArray(data.sections)){
+    throw new Error("ヘルプJSONの形式が正しくありません。");
+  }
+
+  data.sections.forEach(section=>{
+
+    const area=document.createElement("section");
+    area.className="help-section";
+
+    const title=document.createElement("h3");
+    title.textContent=section.title || "";
+
+    area.appendChild(title);
+
+    if(section.description){
+
+      const description=document.createElement("p");
+      description.textContent=section.description;
+
+      area.appendChild(description);
+
+    }
+
+    if(Array.isArray(section.steps)){
+
+      const list=document.createElement("ol");
+
+      section.steps.forEach(step=>{
+
+        const item=document.createElement("li");
+        item.textContent=step;
+
+        list.appendChild(item);
+
+      });
+
+      area.appendChild(list);
+
+    }
+
+    if(Array.isArray(section.notes)){
+
+      const list=document.createElement("ul");
+
+      section.notes.forEach(note=>{
+
+        const item=document.createElement("li");
+        item.textContent=note;
+
+        list.appendChild(item);
+
+      });
+
+      area.appendChild(list);
+
+    }
+
+    helpContent.appendChild(area);
+
+  });
+
+}
+
+
+async function loadHelp(){
+
+  if(helpLoaded)return;
+
+  helpContent.textContent="ヘルプを読み込んでいます...";
+
+  try{
+
+    const response=await fetch("./help.json",{
+      cache:"no-cache"
+    });
+
+    if(!response.ok){
+      throw new Error("help.jsonを読み込めませんでした。");
+    }
+
+    const data=await response.json();
+
+    renderHelp(data);
+
+    helpLoaded=true;
+
+  }catch(error){
+
+    console.error(error);
+
+    helpContent.textContent=
+      "ヘルプを読み込めませんでした。help.jsonの配置や内容を確認してください。";
+
+  }
+
+}
+
+
+/* ヘルプを開く */
+
+document.getElementById("helpOpen")
+.addEventListener("click",async()=>{
+
+  helpModal.classList.add("is-open");
+
+  await loadHelp();
+
+});
+
+
+/* 閉じるボタン */
+
+document.getElementById("helpClose")
+.addEventListener("click",()=>{
+
+  helpModal.classList.remove("is-open");
+
+});
+
+
+/* 背景クリックで閉じる */
+
+helpModal.addEventListener("click",e=>{
+
+  if(e.target===helpModal){
+    helpModal.classList.remove("is-open");
+  }
+
+});
+
+
+/* Escキーで閉じる */
+
+document.addEventListener("keydown",e=>{
+
+  if(
+    e.key==="Escape" &&
+    helpModal.classList.contains("is-open")
+  ){
+    helpModal.classList.remove("is-open");
+  }
+
+});
 </script>
-<!-- =========================
-     使い方ヘルプ
-========================= -->
-
-<div
-  id="helpModal"
-  class="help-modal"
-  role="dialog"
-  aria-modal="true"
-  aria-labelledby="helpTitle"
->
-  <div class="help-dialog">
-
-    <div class="help-header">
-      <h2 id="helpTitle">使い方ガイド</h2>
-      <button
-        type="button"
-        id="helpClose"
-        class="help-close"
-      >
-        閉じる
-      </button>
-    </div>
-
-    <div id="helpContent" class="help-content">
-      <p class="help-loading">ヘルプを読み込んでいます...</p>
-    </div>
-
-  </div>
-</div>
 </body>
 </html>
