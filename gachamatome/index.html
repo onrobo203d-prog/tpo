@@ -186,12 +186,12 @@ a.button:hover{
 <h4>↓景品名登録のみ↓</h4>
 <a class="button" href="newgacha/">ガチャ</a>
 <a class="helpButton" id="helpNew">操作説明</a>
-<a class="probabilityButton" id="probabilityButton">確率目安表</a>
- 
+<a class="probabilityButton" id="probabilityButtonNew">確率目安表</a>
+
 <h4 style="margin-top: 40px;">↓景品ファイル登録式↓</h4>
 <a class="button" href="gacha/">ZIP生成つきガチャ</a>
 <a class="helpButton" id="helpGacha">操作説明</a>
-<a class="probabilityButton" id="probabilityButton">確率目安表</a>
+<a class="probabilityButton" id="probabilityButtonGacha">確率目安表</a>
 
 </div>
 
@@ -279,17 +279,26 @@ window.onclick = (e) => {
     }
 
 };
-const probabilityModal =
+    const probabilityModal =
     document.getElementById("probabilityModal");
 
-const probabilityButton =
-    document.getElementById("probabilityButton");
+const probabilityButtonNew =
+    document.getElementById("probabilityButtonNew");
+
+const probabilityButtonGacha =
+    document.getElementById("probabilityButtonGacha");
 
 const closeProbability =
     document.getElementById("closeProbability");
 
-// 確率目安表を開く
-probabilityButton.onclick = (e) => {
+// 景品名登録式
+probabilityButtonNew.onclick = (e) => {
+    e.preventDefault();
+    probabilityModal.style.display = "block";
+};
+
+// 景品ファイル登録式
+probabilityButtonGacha.onclick = (e) => {
     e.preventDefault();
     probabilityModal.style.display = "block";
 };
