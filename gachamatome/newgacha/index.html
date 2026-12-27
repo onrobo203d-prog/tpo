@@ -415,37 +415,59 @@ function setRoll(n){
   $("customRoll").value = n;
 }
 
-
 function rollGacha(){
   const useGuarantee=$("guaranteeEnabled").checked;
   const player=$("playerSelect").value;
   if(!player){alert("先にリスナーを追加してください。");return;}
-  const times=Number($("customRoll").value);
-  if(!Number.isInteger(times)||times<1||times>10000){alert("回数は1〜10000の整数で入力してください。");return;}
-  const hasRarities=rarities.length>0;
-  if(!hasRarities){alert("先にガチャを生成してください。");return;}
 
+  const times=Number($("customRoll").value);
+  if(!Number.isInteger(times)||times<1||times>10000){
+    alert("回数は1〜10000の整数で入力してください。");return;
+  }
+
+  if(!rarities.length){
+    alert("先にガチャを生成してください。");return;
+  }
 
   const threshold=Math.max(1,parseInt($("guaranteeCount").value,10)||1);
   const guaranteeNames=[...$("guaranteeRarityChoices").querySelectorAll("input:checked")].map(x=>x.value);
   const guaranteeTriggers=useGuarantee?Math.floor(times/threshold):0;
-  if(guaranteeTriggers>0&&guaranteeNames.length===0){alert("確定対象レアリティを1つ以上選択してください。");return;}
-  if(guaranteeTriggers>0&&guaranteeNames.every(n=>!items.some(x=>x.rarity===n))){alert("確定対象レアリティに景品がありません。景品を登録してください。");return;}
-  if(guaranteeTriggers>0&&!rarities.some(r=>guaranteeNames.includes(r.name)&&r.weight>0&&items.some(x=>x.rarity===r.name))){alert("確定対象レアリティのweightを1つ以上、0より大きくしてください。");return;}
-  if(!rarities.some(r=>Number.isFinite(r.weight)&&r.weight>0)){alert("レアリティのweightを1つ以上、0より大きくしてください。");return;}
 
+  if(guaranteeTriggers>0&&guaranteeNames.length===0){
+    alert("確定対象レアリティを1つ以上選択してください。");return;
+  }
+  if(guaranteeTriggers>0&&guaranteeNames.every(n=>!items.some(x=>x.rarity===n))){
+    alert("確定対象レアリティに景品がありません。景品を登録してください。");return;
+  }
+  if(guaranteeTriggers>0&&!rarities.some(r=>guaranteeNames.includes(r.name)&&r.weight>0&&items.some(x=>x.rarity===r.name))){
+    alert("確定対象レアリティのweightを1つ以上、0より大きくしてください。");return;
+  }
+  if(!rarities.some(r=>Number.isFinite(r.weight)&&r.weight>0)){
+    alert("レアリティのweightを1つ以上、0より大きくしてください。");return;
+  }
 
   const pityLimit=Math.max(1,parseInt($("pityCount").value,10)||1);
-  const pityNames=[...($("pityRarityChoices").querySelectorAll("input:checked"))].map(x=>x.value);
-  if($("pityEnabled").checked&&pityNames.length===0){alert("天井対象レアリティを1つ以上選択してください。");return;}
-  if($("pityEnabled").checked&&pityNames.every(n=>!items.some(x=>x.rarity===n))){alert("天井対象レアリティに景品がありません。");return;}
-  if($("pityEnabled").checked&&!rarities.some(r=>pityNames.includes(r.name)&&r.weight>0&&items.some(x=>x.rarity===r.name))){alert("天井対象レアリティのweightを1つ以上、0より大きくしてください。");return;}
+  const pityNames=[...$("pityRarityChoices").querySelectorAll("input:checked")].map(x=>x.value);
 
+  if($("pityEnabled").checked&&pityNames.length===0){
+    alert("天井対象レアリティを1つ以上選択してください。");return;
+  }
+  if($("pityEnabled").checked&&pityNames.every(n=>!items.some(x=>x.rarity===n))){
+    alert("天井対象レアリティに景品がありません。");return;
+  }
+  if($("pityEnabled").checked&&!rarities.some(r=>pityNames.includes(r.name)&&r.weight>0&&items.some(x=>x.rarity===r.name))){
+    alert("天井対象レアリティのweightを1つ以上、0より大きくしてください。");return;
+  }
+
+  // ガチャ開始前の所持履歴を保存
+  const ownedBefore={
+    ...(playerStats[player]||{})
+  };
 
   const results=[];
   const guaranteeSlots=new Set();
+
   if(guaranteeTriggers>0){
-    // 指定回数ごとに1枠を確定枠にする（例：10連設定なら100連で10枠）。
     for(let batch=0;batch<guaranteeTriggers;batch++){
       const start=batch*threshold;
       const end=Math.min(start+threshold,times);
@@ -453,74 +475,136 @@ function rollGacha(){
     }
   }
 
-
   for(let i=0;i<times;i++){
-    let rarity=null;let isPity=false;let isGuarantee=false;
+    let rarity=null;
+    let isPity=false;
+    let isGuarantee=false;
+
     const count=(playerCounts[player]||0)+1;
     playerCounts[player]=count;
 
-
     if(useGuarantee&&guaranteeSlots.has(i)){
-      const guaranteePool=rarities.filter(r=>guaranteeNames.includes(r.name)&&items.some(x=>x.rarity===r.name));
+      const guaranteePool=rarities.filter(r=>
+        guaranteeNames.includes(r.name)&&items.some(x=>x.rarity===r.name)
+      );
       rarity=weightedRandom(guaranteePool);
       isGuarantee=true;
+
     }else if($("pityEnabled").checked&&count>=pityLimit){
-      const pityPool=rarities.filter(r=>pityNames.includes(r.name)&&items.some(x=>x.rarity===r.name));
+      const pityPool=rarities.filter(r=>
+        pityNames.includes(r.name)&&items.some(x=>x.rarity===r.name)
+      );
       rarity=weightedRandom(pityPool);
-      if(rarity){isPity=true;playerCounts[player]=0;}
+
+      if(rarity){
+        isPity=true;
+        playerCounts[player]=0;
+      }
+
     }else{
       rarity=weightedRandom(rarities);
     }
 
-
     if(!rarity){
-      alert("抽選できるレアリティがありません。weightを0より大きく設定してください。");return;
+      alert("抽選できるレアリティがありません。weightを0より大きく設定してください。");
+      return;
     }
+
     totalPlayCount++;
     playerPlayCounts[player]=(playerPlayCounts[player]||0)+1;
     playerStats[player]=playerStats[player]||{};
-    let pool=items.filter(x=>x.rarity===rarity.name);
+
+    const pool=items.filter(x=>x.rarity===rarity.name);
+
     if(pool.length===0){
-      // 景品未登録のレアリティは結果にしない。抽選カウントは進める。
-      results.push({rarity:rarity.name,item:null,pity:isPity,guarantee:isGuarantee});
+      results.push({
+        rarity:rarity.name,
+        item:null,
+        pity:isPity,
+        guarantee:isGuarantee
+      });
       continue;
     }
+
     const item=pool[Math.floor(Math.random()*pool.length)];
-    results.push({rarity:rarity.name,item:item.name,pity:isPity,guarantee:isGuarantee});
+
+    results.push({
+      rarity:rarity.name,
+      item:item.name,
+      pity:isPity,
+      guarantee:isGuarantee
+    });
+
     stats[item.name]=(stats[item.name]||0)+1;
-    playerStats[player]=playerStats[player]||{};
     playerStats[player][item.name]=(playerStats[player][item.name]||0)+1;
   }
 
+  // 同じ景品を1行にまとめる
+  const resultMap=new Map();
 
-  const resultMap={};const displayLines=[];
   results.forEach(res=>{
     if(!res.item)return;
-    const key=`${res.rarity} ${res.item}`;
-    if(res.pity||res.guarantee){
-      const tags=[res.pity?"天井":"",res.guarantee?"確定":""].filter(Boolean).join("・");
-      displayLines.push({rarity:res.rarity,text:`${key}（${tags}）`,order:displayLines.length});
-    }else resultMap[key]=(resultMap[key]||0)+1;
-  });
-  Object.keys(resultMap).forEach(k=>{
-    const rarity=rarities.find(r=>k.startsWith(r.name+" "));
-    displayLines.push({rarity:rarity?rarity.name:"",text:`${k} ×${resultMap[k]}`,weight:rarity?rarity.weight:-1,order:displayLines.length});
-  });
-  displayLines.forEach(line=>{
-    if(line.weight===undefined){
-      const rarity=rarities.find(r=>r.name===line.rarity);
-      line.weight=rarity?rarity.weight:-1;
+
+    const key=`${res.rarity}|||${res.item}`;
+
+    if(!resultMap.has(key)){
+      resultMap.set(key,{
+        rarity:res.rarity,
+        item:res.item,
+        count:0,
+        pityCount:0,
+        guaranteeCount:0,
+        isNew:!(ownedBefore[res.item]>0)
+      });
     }
+
+    const entry=resultMap.get(key);
+
+    entry.count++;
+
+    if(res.pity)entry.pityCount++;
+    if(res.guarantee)entry.guaranteeCount++;
   });
-  displayLines.sort((a,b)=>b.weight-a.weight||a.order-b.order);
+
+  // レアリティの登録順で並べる
+  const rarityOrder=new Map(
+    rarities.map((r,i)=>[r.name,i])
+  );
+
+  const displayResults=[...resultMap.values()].sort((a,b)=>
+    (rarityOrder.get(a.rarity)??999)-(rarityOrder.get(b.rarity)??999)
+  );
+
   let text=`${player}\n`;
-  if(useGuarantee)text+=`確定ガチャ：${times}回／確定枠${guaranteeSlots.size}枠（${threshold}連ごと・対象：${guaranteeNames.join("・")}）\n`;
+
+  if(useGuarantee){
+    text+=`確定ガチャ：${times}回／確定枠${guaranteeSlots.size}枠（${threshold}連ごと・対象：${guaranteeNames.join("・")}）\n`;
+  }
+
   text+="\n";
-  displayLines.forEach(line=>text+=line.text+"\n");
+
+  displayResults.forEach(res=>{
+    let line=`${res.rarity} ${res.item} ×${res.count}`;
+
+    if(res.isNew)line+=" NEW";
+    if(res.pityCount>0)line+=` 天井×${res.pityCount}`;
+    if(res.guaranteeCount>0)line+=` 確定×${res.guaranteeCount}`;
+
+    text+=line+"\n";
+  });
+
   const noPrize=results.filter(r=>!r.item).length;
-  if(noPrize)text+=`\n※景品未登録のレアリティ ${noPrize}回分は景品なし\n`;
+
+  if(noPrize){
+    text+=`\n※景品未登録のレアリティ ${noPrize}回分は景品なし\n`;
+  }
+
   $("logOutput").textContent=text;
-  renderStats();renderPlayerStats();updatePityDisplay();save();
+
+  renderStats();
+  renderPlayerStats();
+  updatePityDisplay();
+  save();
 }
 
 
@@ -545,12 +629,20 @@ function renderStats(){
 }
 
 
+
 function renderPlayerStats(){
   const div=$("playerStatsOutput");
   div.innerHTML="";
 
-  Object.keys(playerStats).forEach(p=>{
+  const rarityOrder=new Map(
+    rarities.map((r,i)=>[r.name,i])
+  );
 
+  const itemOrder=new Map(
+    items.map((item,i)=>[item.name,i])
+  );
+
+  Object.keys(playerStats).forEach(p=>{
     let text="";
 
     Object.entries(playerStats[p]||{})
@@ -558,10 +650,15 @@ function renderPlayerStats(){
       const itemA=items.find(x=>x.name===a[0]);
       const itemB=items.find(x=>x.name===b[0]);
 
-      const weightA=rarities.find(r=>r.name===itemA?.rarity)?.weight ?? -1;
-      const weightB=rarities.find(r=>r.name===itemB?.rarity)?.weight ?? -1;
+      const rarityA=rarityOrder.get(itemA?.rarity)??999;
+      const rarityB=rarityOrder.get(itemB?.rarity)??999;
 
-      return weightB-weightA || a[0].localeCompare(b[0],"ja");
+      if(rarityA!==rarityB)return rarityA-rarityB;
+
+      const orderA=itemOrder.get(a[0])??999999;
+      const orderB=itemOrder.get(b[0])??999999;
+
+      return orderA-orderB;
     })
     .forEach(([name,count])=>{
       text+=`${name} ×${count}\n`;
@@ -586,7 +683,6 @@ function renderPlayerStats(){
   });
 }
 
-
 async function copyText(text){
   try{await navigator.clipboard.writeText(text);}catch(e){
     const ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove();
@@ -594,19 +690,33 @@ async function copyText(text){
 }
 function copyLog(){copyText($("logOutput").textContent);}
 function copyStats(){copyText($("statsOutput").textContent);}
+
 function copyPlayerStats(player){
 
   let text=`${player} ${playerPlayCounts[player]||0}回\n\n`;
+
+  const rarityOrder=new Map(
+    rarities.map((r,i)=>[r.name,i])
+  );
+
+  const itemOrder=new Map(
+    items.map((item,i)=>[item.name,i])
+  );
 
   Object.entries(playerStats[player]||{})
   .sort((a,b)=>{
     const itemA=items.find(x=>x.name===a[0]);
     const itemB=items.find(x=>x.name===b[0]);
 
-    const weightA=rarities.find(r=>r.name===itemA?.rarity)?.weight ?? -1;
-    const weightB=rarities.find(r=>r.name===itemB?.rarity)?.weight ?? -1;
+    const rarityA=rarityOrder.get(itemA?.rarity)??999;
+    const rarityB=rarityOrder.get(itemB?.rarity)??999;
 
-    return weightB-weightA || a[0].localeCompare(b[0],"ja");
+    if(rarityA!==rarityB)return rarityA-rarityB;
+
+    const orderA=itemOrder.get(a[0])??999999;
+    const orderB=itemOrder.get(b[0])??999999;
+
+    return orderA-orderB;
   })
   .forEach(([name,count])=>{
     text+=`${name} ×${count}\n`;
@@ -614,6 +724,7 @@ function copyPlayerStats(player){
 
   copyText(text);
 }
+
 
 function resetStats(){
   if(confirm("統計リセット？")){stats={};playerStats={};totalPlayCount=0;playerPlayCounts={};renderStats();renderPlayerStats();save();}
