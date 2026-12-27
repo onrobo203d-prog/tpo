@@ -203,14 +203,22 @@ textarea{width:100%;height:90px;box-sizing:border-box}
     通常・天井・確定の排出区分は区別せず、同じ景品は1つにまとめます。
   </p>
 
-  <label for="downloadPlayerSelect">リスナー選択</label>
-  <select id="downloadPlayerSelect"
-          class="playerSelect"
-          onchange="renderPrizeDownload()">
-  </select>
+<label for="downloadPlayerSelect">リスナー選択</label>
+<select id="downloadPlayerSelect"
+        class="playerSelect"
+        onchange="renderPrizeDownload()">
+</select>
 
-  <div id="prizeDownloadOutput"></div>
-</div>
+<label for="downloadMode">ZIPにまとめる景品</label>
+<select id="downloadMode"
+        class="playerSelect"
+        onchange="renderPrizeDownload()">
+  <option value="all">全獲得景品</option>
+  <option value="new">NEW景品のみ</option>
+</select>
+
+<div id="prizeDownloadOutput"></div>
+ </div>
 <div class="section">
   <h2>排出統計</h2>
   <div id="statsOutput" class="stats"></div>
@@ -300,7 +308,8 @@ let playerCounts={};
 let totalPlayCount=0;
 let playerPlayCounts={};
 let playerPrizeStats={};
-
+let playerLatestNewPrizeIds={};
+ 
 const $ = id => document.getElementById(id);
 // 景品ファイル用 IndexedDB
 const PRIZE_DB_NAME = "onroboPrizeDB";
@@ -644,6 +653,8 @@ function addPlayer(){
   playerCounts[clean]=playerCounts[clean]||0;
   playerStats[clean]=playerStats[clean]||{};
  playerPrizeStats[clean]=playerPrizeStats[clean]||{};
+ playerLatestNewPrizeIds[clean]=
+  playerLatestNewPrizeIds[clean]||[];
   updatePlayerUI();
   $("playerSelect").value=clean;
   input.value="";
@@ -720,8 +731,13 @@ function rollGacha(){
   if($("pityEnabled").checked&&!rarities.some(r=>pityNames.includes(r.name)&&r.weight>0&&items.some(x=>x.rarity===r.name))){alert("天井対象レアリティのweightを1つ以上、0より大きくしてください。");return;}
 
 
-  const results=[];
-  const guaranteeSlots=new Set();
+// 今回の抽選開始前の所持履歴を保存
+const ownedBefore={
+  ...(playerPrizeStats[player]||{})
+};
+
+const results=[];
+const guaranteeSlots=new Set();
   if(guaranteeTriggers>0){
     // 指定回数ごとに1枠を確定枠にする（例：10連設定なら100連で10枠）。
     for(let batch=0;batch<guaranteeTriggers;batch++){
@@ -782,35 +798,107 @@ playerPrizeStats[player][item.id]=
   (playerPrizeStats[player][item.id]||0)+1;
   }
  
+// 景品ごとに結果を集約
+// 今回初めて入手した景品IDを抽出
+const newIds=new Set(
+  results
+    .filter(res=>
+      res.itemId &&
+      !(Number(ownedBefore[res.itemId])>0)
+    )
+    .map(res=>res.itemId)
+);
 
-  const resultMap={};const displayLines=[];
-  results.forEach(res=>{
-    if(!res.item)return;
-    const key=`${res.rarity} ${res.item}`;
-    if(res.pity||res.guarantee){
-      const tags=[res.pity?"天井":"",res.guarantee?"確定":""].filter(Boolean).join("・");
-      displayLines.push({rarity:res.rarity,text:`${key}（${tags}）`,order:displayLines.length});
-    }else resultMap[key]=(resultMap[key]||0)+1;
-  });
-  Object.keys(resultMap).forEach(k=>{
-    const rarity=rarities.find(r=>k.startsWith(r.name+" "));
-    displayLines.push({rarity:rarity?rarity.name:"",text:`${k} ×${resultMap[k]}`,weight:rarity?rarity.weight:-1,order:displayLines.length});
-  });
-  displayLines.forEach(line=>{
-    if(line.weight===undefined){
-      const rarity=rarities.find(r=>r.name===line.rarity);
-      line.weight=rarity?rarity.weight:-1;
-    }
-  });
-  displayLines.sort((a,b)=>b.weight-a.weight||a.order-b.order);
-  let text=`${player}\n`;
-  if(useGuarantee)text+=`確定ガチャ：${times}回／確定枠${guaranteeSlots.size}枠（${threshold}連ごと・対象：${guaranteeNames.join("・")}）\n`;
-  text+="\n";
-  displayLines.forEach(line=>text+=line.text+"\n");
-  const noPrize=results.filter(r=>!r.item).length;
-  if(noPrize)text+=`\n※景品未登録のレアリティ ${noPrize}回分は景品なし\n`;
-  $("logOutput").textContent=text;
-renderStats();
+// リスナーごとの直近NEW履歴を更新
+playerLatestNewPrizeIds[player]=[...newIds];
+
+// 景品ID単位で結果を集約
+const resultMap=new Map();
+
+results.forEach(res=>{
+  if(!res.itemId) return;
+
+  const id=res.itemId;
+
+  if(!resultMap.has(id)){
+    resultMap.set(id,{
+      id,
+      rarity:res.rarity,
+      item:res.item,
+      count:0,
+      pityCount:0,
+      guaranteeCount:0,
+      isNew:newIds.has(id),
+      order:resultMap.size
+    });
+  }
+
+  const entry=resultMap.get(id);
+
+  entry.count++;
+
+  if(res.pity){
+    entry.pityCount++;
+  }
+
+  if(res.guarantee){
+    entry.guaranteeCount++;
+  }
+});
+
+// レアリティのweight順に並べる
+const displayLines=[...resultMap.values()];
+
+displayLines.forEach(line=>{
+  const rarity=rarities.find(r=>r.name===line.rarity);
+  line.weight=rarity?rarity.weight:-1;
+});
+
+displayLines.sort((a,b)=>
+  b.weight-a.weight || a.order-b.order
+);
+
+let text=`${player}\n`;
+
+if(useGuarantee){
+  text+=`確定ガチャ：${times}回／確定枠${guaranteeSlots.size}枠（${threshold}連ごと・対象：${guaranteeNames.join("・")}）\n`;
+}
+
+text+="\n";
+
+displayLines.forEach(line=>{
+  let tags=[];
+
+  if(line.isNew){
+    tags.push("NEW");
+  }
+
+  if(line.pityCount>0){
+    tags.push("天井×"+line.pityCount);
+  }
+
+  if(line.guaranteeCount>0){
+    tags.push("確定×"+line.guaranteeCount);
+  }
+
+  let lineText=
+    `${line.rarity} ${line.item} ×${line.count}`;
+
+  if(tags.length){
+    lineText+=`（${tags.join("・")}）`;
+  }
+
+  text+=lineText+"\n";
+});
+
+const noPrize=results.filter(r=>!r.item).length;
+
+if(noPrize){
+  text+=`\n※景品未登録のレアリティ ${noPrize}回分は景品なし\n`;
+}
+
+$("logOutput").textContent=text;
+ renderStats();
 renderPlayerStats();
 renderPrizeDownload();
 updatePityDisplay();
@@ -857,20 +945,28 @@ async function renderPrizeDownload(){
     return;
   }
 
-  const history=playerPrizeStats[player]||{};
-  const ids=Object.keys(history).filter(id=>(history[id]||0)>0);
+const history=playerPrizeStats[player]||{};
+const mode=$("downloadMode")?.value||"all";
 
+// 全景品、または直近ガチャのNEW景品だけを取得
+const ids=mode==="new"
+  ? (playerLatestNewPrizeIds[player]||[])
+      .filter(id=>(history[id]||0)>0)
+  : Object.keys(history).filter(id=>(history[id]||0)>0);
   if(!ids.length){
-    output.textContent="このリスナーの獲得景品はありません。";
-    return;
-  }
-
+  output.textContent=mode==="new"
+    ? "直近のガチャで新しく入手した景品はありません。"
+    : "このリスナーの獲得景品はありません。";
+  return;
+}
   const list=document.createElement("div");
   list.className="downloadList";
 
   const title=document.createElement("b");
-  title.textContent="獲得景品一覧（重複除外済み）";
-  list.appendChild(title);
+title.textContent=mode==="new"
+  ? "NEW景品一覧（重複除外済み）"
+  : "獲得景品一覧（重複除外済み）";
+ list.appendChild(title);
 
   const entries=[];
   const missing=[];
@@ -1355,15 +1451,18 @@ function renderPlayerStats(){
     let text="";
 
     Object.entries(playerStats[p]||{})
-    .sort((a,b)=>{
-      const itemA=items.find(x=>x.name===a[0]);
-      const itemB=items.find(x=>x.name===b[0]);
+   .sort((a,b)=>{
+  const itemA=items.findIndex(x=>x.name===a[0]);
+  const itemB=items.findIndex(x=>x.name===b[0]);
 
-      const weightA=rarities.find(r=>r.name===itemA?.rarity)?.weight ?? -1;
-      const weightB=rarities.find(r=>r.name===itemB?.rarity)?.weight ?? -1;
+  const rarityA=items[itemA]?.rarity;
+  const rarityB=items[itemB]?.rarity;
 
-      return weightB-weightA || a[0].localeCompare(b[0],"ja");
-    })
+  const weightA=rarities.find(r=>r.name===rarityA)?.weight ?? -1;
+  const weightB=rarities.find(r=>r.name===rarityB)?.weight ?? -1;
+
+  return weightB-weightA || itemA-itemB;
+})
     .forEach(([name,count])=>{
       text+=`${name} ×${count}\n`;
     });
@@ -1400,15 +1499,18 @@ function copyPlayerStats(player){
   let text=`${player} ${playerPlayCounts[player]||0}回\n\n`;
 
   Object.entries(playerStats[player]||{})
-  .sort((a,b)=>{
-    const itemA=items.find(x=>x.name===a[0]);
-    const itemB=items.find(x=>x.name===b[0]);
+ .sort((a,b)=>{
+  const itemA=items.findIndex(x=>x.name===a[0]);
+  const itemB=items.findIndex(x=>x.name===b[0]);
 
-    const weightA=rarities.find(r=>r.name===itemA?.rarity)?.weight ?? -1;
-    const weightB=rarities.find(r=>r.name===itemB?.rarity)?.weight ?? -1;
+  const rarityA=items[itemA]?.rarity;
+  const rarityB=items[itemB]?.rarity;
 
-    return weightB-weightA || a[0].localeCompare(b[0],"ja");
-  })
+  const weightA=rarities.find(r=>r.name===rarityA)?.weight ?? -1;
+  const weightB=rarities.find(r=>r.name===rarityB)?.weight ?? -1;
+
+  return weightB-weightA || itemA-itemB;
+})
   .forEach(([name,count])=>{
     text+=`${name} ×${count}\n`;
   });
@@ -1421,6 +1523,7 @@ function resetStats(){
     stats={};
     playerStats={};
     playerPrizeStats={};
+   playerLatestNewPrizeIds={};
     totalPlayCount=0;
     playerPlayCounts={};
 
@@ -1436,6 +1539,7 @@ function resetPlayers(){
     playerCounts={};
     playerStats={};
     playerPrizeStats={};
+   playerLatestNewPrizeIds={};
     playerPlayCounts={};
 
     updatePlayerUI();
@@ -1455,22 +1559,31 @@ function resetRarities(){
 
 
 function exportJSON(){
- const data={
-  rarities,items,players,stats,playerStats,playerPrizeStats,
-  playerCounts,totalPlayCount,playerPlayCounts,
+  const data={
+    rarities,items,players,stats,playerStats,playerPrizeStats,
+    playerLatestNewPrizeIds,
+    playerCounts,totalPlayCount,playerPlayCounts,
     pityEnabled:$("pityEnabled").checked,
     guaranteeEnabled:$("guaranteeEnabled").checked,
     pityCount:$("pityCount").value,
     pityRarities:[...$("pityRarityChoices").querySelectorAll("input:checked")].map(x=>x.value),
     guaranteeCount:$("guaranteeCount").value,
     guaranteeRarities:[...$("guaranteeRarityChoices").querySelectorAll("input:checked")].map(x=>x.value),
-    maxProb:$("maxProb").value,minProb:$("minProb").value,rarityCount:$("rarityCount").value
+    maxProb:$("maxProb").value,
+    minProb:$("minProb").value,
+    rarityCount:$("rarityCount").value
   };
-  const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
-  const url=URL.createObjectURL(blob);const a=document.createElement("a");
-  a.href=url;a.download="gacha_setting.json";a.click();URL.revokeObjectURL(url);
-}
 
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+
+  a.href=url;
+  a.download="gacha_setting.json";
+  a.click();
+
+  URL.revokeObjectURL(url);
+}
 
 function importJSON(){
   const file=$("importFile").files[0];if(!file)return;
@@ -1484,7 +1597,12 @@ function importJSON(){
   stats=data.stats||{};
 playerStats=data.playerStats||{};
 playerCounts=data.playerCounts||{};
-
+playerLatestNewPrizeIds=
+  data.playerLatestNewPrizeIds &&
+  typeof data.playerLatestNewPrizeIds==="object"
+    ? data.playerLatestNewPrizeIds
+    : {};
+     
 ensurePrizeIds();
 
 if(data.playerPrizeStats&&typeof data.playerPrizeStats==="object"){
@@ -1520,20 +1638,23 @@ save();
 
 
 function save(){
- const data={
-  rarities,items,players,stats,playerStats,playerPrizeStats,
-  playerCounts,totalPlayCount,playerPlayCounts,
+  const data={
+    rarities,items,players,stats,playerStats,playerPrizeStats,
+    playerLatestNewPrizeIds,
+    playerCounts,totalPlayCount,playerPlayCounts,
     pityEnabled:$("pityEnabled").checked,
     guaranteeEnabled:$("guaranteeEnabled").checked,
     pityCount:$("pityCount").value,
     pityRarities:[...$("pityRarityChoices").querySelectorAll("input:checked")].map(x=>x.value),
     guaranteeCount:$("guaranteeCount").value,
     guaranteeRarities:[...$("guaranteeRarityChoices").querySelectorAll("input:checked")].map(x=>x.value),
-    maxProb:$("maxProb").value,minProb:$("minProb").value,rarityCount:$("rarityCount").value
+    maxProb:$("maxProb").value,
+    minProb:$("minProb").value,
+    rarityCount:$("rarityCount").value
   };
+
   localStorage.setItem("gachaData",JSON.stringify(data));
 }
-
 
 function load(){
   const raw=localStorage.getItem("gachaData");if(!raw)return;
@@ -1545,7 +1666,12 @@ function load(){
  stats=data.stats||{};
 playerStats=data.playerStats||{};
 playerCounts=data.playerCounts||{};
-
+playerLatestNewPrizeIds=
+  data.playerLatestNewPrizeIds &&
+  typeof data.playerLatestNewPrizeIds==="object"
+    ? data.playerLatestNewPrizeIds
+    : {};
+   
 ensurePrizeIds();
 
 if(data.playerPrizeStats&&typeof data.playerPrizeStats==="object"){
