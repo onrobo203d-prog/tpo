@@ -421,8 +421,8 @@ function rollGacha(){
   if(!player){alert("先にリスナーを追加してください。");return;}
 
   const times=Number($("customRoll").value);
-  if(!Number.isInteger(times)||times<1||times>10000000){
-    alert("回数は1〜10000000の整数で入力してください。");return;
+  if(!Number.isInteger(times)||times<1||times>1000000){
+    alert("回数は1〜1000000の整数で入力してください。");return;
   }
 
   if(!rarities.length){
